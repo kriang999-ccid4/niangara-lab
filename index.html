@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องทดลองน้องบิต กับน้องนาย</title>
+<meta name="claude:search" content="เกมภาษาไทยสำหรับเด็กประถมต้น ฝึกคิดในยุค AI กับหุ่นยนต์น้องบิต โดยเรียกผู้เล่นว่าน้องนาย มี 4 ด่าน: จับผิดคำตอบ AI, สอนหุ่นยนต์แยกแอปเปิลจากตัวอย่างและเห็นว่าข้อมูลไม่หลากหลายทำให้ผิด, ตั้งคำถามทายสัตว์ให้น้อยข้อที่สุด และตรวจขั้นตอนการบ้านที่ AI ทำ มีภารกิจรายวันโจทย์ไม่ซ้ำและระดับนักคิด 10 ระดับ หน้าสถิติและรีเซตคะแนน เมื่อผ่านครบจะปลดล็อกสตูดิโอให้เด็กออกแบบเกมคำถามของตัวเอง พร้อมมุมพ่อแม่ เป็นเกมการศึกษาสีสดใส เล่นบนมือถือและแท็บเล็ต">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เพื่อนเล่นที่ร่าเริง ชวนคิด ไม่ดุ ชมความพยายามมากกว่าคะแนน
+   IDEA: ห้องทดลองของหุ่นยนต์ตัวน้อย ที่เด็กเป็น "ครูฝึก" และ "นักตรวจ" ของหุ่นยนต์
+   PICTURE: หุ่นยนต์น้องบิตตัวใหญ่ เปลี่ยนสีหน้าตามสถานการณ์ พูดผ่านกล่องคำพูด
+   COLOUR and TYPE: ฟ้าสดเต็มจอ การ์ดขาว เหลืองแดด ชมพูเป็นจุดเน้น ฟอนต์ Mali ตัวกลมอ่านง่าย
+   LAYOUT: หน้าแรกเป็นแผนที่ 4 สถานี แต่ละด่านมีหุ่นยนต์ด้านบน แผงคำตอบปุ่มใหญ่ด้านล่าง */
+:root{color-scheme:light dark;--bg:light-dark(#2f6bff,#0d1c4a);--bg2:light-dark(#2459e6,#0a1638);--card:light-dark(#ffffff,#18285e);--ink:light-dark(#16213e,#eef3ff);--mute:light-dark(#5a6688,#a9b6dd);--sun:#ffd23f;--pink:#ff5d8f;--mint:#20c997;--red:#ff4d4d;--line:light-dark(#e3e8f5,#2b3d7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.6 Mali,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip;min-height:100vh;background-image:radial-gradient(circle at 15% 10%,rgba(255,255,255,.14) 0 90px,transparent 91px),radial-gradient(circle at 90% 30%,rgba(255,255,255,.1) 0 140px,transparent 141px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 18px;transition:transform .12s}
+button:active{transform:scale(.96)}button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,14px);flex-wrap:wrap}
+header h1{margin:0;font-size:24px;line-height:1.1;flex:1}
+.pill{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.back{background:rgba(255,255,255,.2);color:#fff}
+main{max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 48px}
+.stage{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:end;margin:6px 0 16px}
+.stage svg{width:150px;height:auto;filter:drop-shadow(0 8px 0 rgba(0,0,0,.15))}
+.bub{background:var(--card);color:var(--ink);border-radius:24px 24px 24px 6px;padding:16px 20px;font-size:19px;position:relative;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.bub b{color:var(--pink)}
+.panel{background:var(--card);color:var(--ink);border-radius:26px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 0 rgba(0,0,0,.14)}
+.panel h2{margin:0 0 6px;font-size:26px;line-height:1.15}
+.muted{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{background:light-dark(#eef3ff,#22357a);color:var(--ink);text-align:start;font-size:17px;border:3px solid transparent}
+.opt:hover{border-color:var(--sun)}
+.opt.good{background:#d3f9e8;color:#0b5b3f;border-color:var(--mint)}
+.opt.bad{background:#ffe0e0;color:#8a1c1c;border-color:var(--red)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.go{background:var(--sun);color:#3a2a00;font-weight:700;font-size:19px;box-shadow:0 5px 0 #d9a800}
+.pk{background:var(--pink);color:#fff;font-weight:700;box-shadow:0 5px 0 #d23c6c}
+.mt{background:var(--mint);color:#fff;font-weight:700;box-shadow:0 5px 0 #13946e}
+.note{margin-top:14px;padding:14px 16px;border-radius:18px;background:light-dark(#fff6d1,#3b3410);color:var(--ink)}
+.note.ok{background:light-dark(#dcfbea,#0f3b2c)}.note.no{background:light-dark(#ffe6e6,#4a1a1a)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.prog{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:4px 0 12px}
+.prog i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .3s}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.st{background:var(--card);color:var(--ink);border-radius:26px;padding:18px;text-align:start;display:grid;gap:4px;box-shadow:0 7px 0 rgba(0,0,0,.15);min-height:150px}
+.st .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff}
+.st h3{margin:4px 0 0;font-size:21px;line-height:1.2}
+.stars{color:#f5b700;font-size:22px;letter-spacing:2px}
+.stars .off{color:light-dark(#d6dbea,#33467f)}
+.parent{margin-top:16px;width:100%;background:rgba(255,255,255,.16);color:#fff;font-weight:700;border:2px dashed rgba(255,255,255,.5)}
+.shelf{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.it{background:light-dark(#f3f6ff,#22357a);border-radius:18px;padding:8px;width:104px;text-align:center;font-size:14px;line-height:1.3;border:3px solid transparent}
+.it svg{width:64px;height:64px;display:block;margin:0 auto 4px}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700;margin-top:4px}
+.tag.y{background:#d3f9e8;color:#0b5b3f}.tag.n{background:#ffe0e0;color:#8a1c1c}.tag.q{background:#eee;color:#555}
+.it.r1{border-color:var(--mint)}.it.r0{border-color:var(--red)}
+.lab{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.lab button{min-height:36px;padding:4px 8px;font-size:13px;border-radius:12px;background:light-dark(#fff,#18285e);color:var(--ink);border:2px solid var(--line)}
+.lab button.on.y{background:var(--mint);color:#fff;border-color:var(--mint)}
+.lab button.on.n{background:var(--red);color:#fff;border-color:var(--red)}
+h4{margin:16px 0 4px;font-size:18px}
+.zoo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.an{background:light-dark(#f3f6ff,#22357a);border-radius:18px;padding:8px 4px;text-align:center;font-size:15px;color:var(--ink);min-height:96px;border:3px solid transparent}
+.an span{display:block;font-size:40px;line-height:1.2}
+.an.out{opacity:.25;filter:grayscale(1)}.an.win{border-color:var(--sun);background:#fff6d1;color:#3a2a00}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.qs button{background:light-dark(#eef3ff,#22357a);color:var(--ink);text-align:start;font-size:16px}
+.qs button[disabled]{opacity:.4;cursor:default}
+.log{margin:10px 0 0;padding-inline-start:20px;font-size:15px}
+.steps{display:grid;gap:10px;margin-top:12px}
+.step{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;text-align:start;background:light-dark(#eef3ff,#22357a);color:var(--ink);border:3px solid transparent}
+.step i{font-style:normal;width:36px;height:36px;border-radius:12px;background:var(--bg);color:#fff;display:grid;place-items:center;font-weight:700}
+.step.good{border-color:var(--mint);background:#d3f9e8;color:#0b5b3f}.step.bad{border-color:var(--red);background:#ffe0e0;color:#8a1c1c}
+.tips{display:grid;gap:12px;margin-top:10px;padding:0;list-style:none;counter-reset:t}
+.tips li{background:light-dark(#f3f6ff,#22357a);border-radius:18px;padding:14px 16px 14px 58px;position:relative;counter-increment:t}
+.tips li::before{content:counter(t);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:10px;background:var(--pink);color:#fff;display:grid;place-items:center;font-weight:700}
+.tips b{display:block;font-size:18px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#0f1d4d);color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid var(--sun);border-color:transparent}
+label{font-weight:700;font-size:15px}
+.qc{border:2px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;display:grid;gap:8px}
+.ch{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+.ch button{min-height:44px;padding:0;border-radius:12px;background:light-dark(#eef3ff,#22357a);color:var(--ink);border:2px solid var(--line);font-size:14px}
+.ch button.on{background:var(--mint);color:#fff;border-color:var(--mint)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:48px;height:48px;padding:0;font-size:26px;border:3px solid transparent;background:light-dark(#eef3ff,#22357a)}.sw button.on{border-color:var(--ink)}
+.lock{background:rgba(255,255,255,.14);color:#fff;border:2px dashed rgba(255,255,255,.55);box-shadow:none}
+.lock .muted{color:rgba(255,255,255,.85)}
+.mine{display:grid;gap:10px;margin-top:10px}
+.gm{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;border-radius:20px;padding:10px;background:light-dark(#f3f6ff,#22357a)}
+.gm .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:32px}
+.gm .row{margin-top:6px}.gm .row button{min-height:40px;padding:6px 12px;font-size:15px}
+.ghost{background:light-dark(#fff,#18285e);color:var(--ink);border:2px solid var(--line)}
+.warn{color:#b3261e;font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.kp div{background:light-dark(#f3f6ff,#22357a);border-radius:18px;padding:12px;display:grid}
+.kp b{font-size:34px;line-height:1.1;color:var(--pink)}.kp span{font-size:13px;color:var(--mute)}
+.lv{display:grid;gap:12px}.lt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar2{height:14px;border-radius:99px;background:light-dark(#e3e8f5,#2b3d7a);overflow:hidden;margin:4px 0}.bar2 i{display:block;height:100%;border-radius:99px}
+.hist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.hist li{display:grid;grid-template-columns:110px 1fr auto;gap:8px;padding:8px 12px;border-radius:14px;background:light-dark(#f3f6ff,#22357a);font-size:15px}
+.hist li span:first-child{color:var(--mute);white-space:nowrap}.hist li span:last-child{white-space:nowrap;color:#e0a800}
+@media(max-width:600px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.hist li{grid-template-columns:1fr auto}.hist li span:first-child{grid-column:1/-1;font-size:13px}}
+.daily{width:100%;margin-bottom:6px;background:linear-gradient(135deg,#fff6d1,#ffffff);color:#16213e;border:4px solid var(--sun);min-height:0}
+.daily .muted{color:#5a6688}.daily h3{margin:0}
+.pill2{background:var(--pink);color:#fff;border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+main>h4{color:#fff}
+.end{text-align:center}.end .stars{font-size:48px}
+@media(max-width:600px){.stage{grid-template-columns:96px 1fr}.stage svg{width:96px}.bub{font-size:17px}.map{grid-template-columns:minmax(0,1fr)}.big,.qs{grid-template-columns:minmax(0,1fr)}.zoo{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.an span{font-size:30px}.an{font-size:13px}header h1{font-size:20px}.it{width:calc(50% - 5px)}}
+@media(prefers-reduced-motion:no-preference){.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
+</style>
+</head>
+<body>
+<header><h1>ห้องทดลองน้องบิต <span style="color:var(--sun)">× น้องนาย</span></h1><span class="pill" id="sy" style="font-weight:600;font-size:14px">กำลังเชื่อมต่อ…</span><span class="pill" id="tot">★ 0 / 12</span></header>
+<main id="app"><p>กำลังเปิดห้องทดลอง...</p></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let S={l1:0,l2:0,l3:0,l4:0,my:[],unlock:0,log:[],lv:1,days:{}};
+try{const d=JSON.parse(localStorage.getItem('bitlab')||'{}');Object.assign(S,d)}catch(e){}
+if(!Array.isArray(S.my))S.my=[];if(!Array.isArray(S.log))S.log=[];if(!S.days||typeof S.days!=='object')S.days={};S.lv=Math.min(10,Math.max(1,+S.lv||1));
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const passed=()=>['l1','l2','l3','l4'].filter(k=>S[k]>=2).length;
+const open4=()=>passed()===4||S.unlock;
+const saveLocal=()=>{try{localStorage.setItem('bitlab',JSON.stringify(S))}catch(e){}};
+const save=()=>{S.u=Date.now();saveLocal();cloudPush()};
+let ref=null,pushT=0,busy=0,again=0;
+const setSync=t=>{const e=document.getElementById('sy');if(e)e.textContent=t};
+function cloudPush(){if(!ref)return;clearTimeout(pushT);pushT=setTimeout(async()=>{if(busy){again=1;return}busy=1;
+  try{S.log=S.log.slice(-150);await ref.set({s:JSON.stringify(S),u:S.u});setSync('☁ ซิงก์แล้ว')}catch(e){setSync('⚠ ยังไม่ได้ซิงก์')}busy=0;if(again){again=0;cloudPush()}},1200)}
+async function cloudPull(){if(!ref)return;try{const sn=await ref.get();
+  if(sn.exists){const r=JSON.parse(sn.data().s||'{}');
+    if((+r.u||0)>(+S.u||0)){Object.assign(S,{l1:0,l2:0,l3:0,l4:0,my:[],unlock:0,log:[],lv:1,days:{}},r);delete S.pin;if(r.pin)S.pin=r.pin;saveLocal();if(['home','stats','studio'].includes(view))render();else $('#tot').textContent='★ '+(S.l1+S.l2+S.l3+S.l4)+' / 12'}
+    else if((+S.u||0)>(+r.u||0))cloudPush()}
+  else if(S.log.length||S.my.length||S.pin)cloudPush();
+  setSync('☁ ซิงก์แล้ว')}catch(e){setSync('เก็บในเครื่องนี้')}}
+(async()=>{if(!window.claude||!claude.use){setSync('เก็บในเครื่องนี้');return}
+  const to=setTimeout(()=>setSync('เก็บในเครื่องนี้'),10000);
+  try{const user=await claude.use('user'),db=await claude.use('db');if(!user||!db){clearTimeout(to);setSync('เก็บในเครื่องนี้');return}
+    const id=await user.id();if(!id){clearTimeout(to);setSync('เก็บในเครื่องนี้');return}
+    ref=db.collection('data/users/'+id).doc('progress');await cloudPull();clearTimeout(to)}catch(e){clearTimeout(to);setSync('เก็บในเครื่องนี้')}})();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull()});
+const setStar=(k,n)=>{if(n>S[k]){S[k]=n;save()}};
+const finish=(k,n,sc,mx,extra)=>{if(st.logged)return;st.logged=1;if(S[k]!=null)setStar(k,n);S.log.push({k,n,sc,mx,t:Date.now(),x:extra||''});S.log=S.log.slice(-300);save()};
+const stars=n=>'<span class="stars">'+[1,2,3].map(i=>i<=n?'★':'<span class="off">★</span>').join('')+'</span>';
+
+function bot(m){
+  const eyes=m==='yay'?'<path d="M40 58q7-9 14 0M66 58q7-9 14 0" stroke="#7CF7FF" stroke-width="5" fill="none" stroke-linecap="round"/>'
+   :m==='hmm'?'<circle cx="47" cy="57" r="6" fill="#7CF7FF"/><path d="M66 57h14" stroke="#7CF7FF" stroke-width="5" stroke-linecap="round"/>'
+   :'<circle cx="47" cy="57" r="7" fill="#7CF7FF"/><circle cx="73" cy="57" r="7" fill="#7CF7FF"/><circle cx="49" cy="55" r="2" fill="#fff"/><circle cx="75" cy="55" r="2" fill="#fff"/>';
+  const mouth=m==='yay'?'<path d="M48 70q12 14 24 0z" fill="#7CF7FF"/>':m==='hmm'?'<path d="M48 74q6-5 12 0t12 0" stroke="#7CF7FF" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M50 71q10 8 20 0" stroke="#7CF7FF" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  return `<svg class="bob" viewBox="0 0 120 150" aria-label="หุ่นยนต์น้องบิต">
+  <line x1="60" y1="8" x2="60" y2="26" stroke="#ffd23f" stroke-width="5"/><circle cx="60" cy="9" r="8" fill="#ff5d8f"/>
+  <rect x="14" y="26" width="92" height="72" rx="26" fill="#ffd23f"/><rect x="14" y="80" width="92" height="18" rx="9" fill="#e6b400"/>
+  <rect x="26" y="38" width="68" height="48" rx="16" fill="#16213e"/>${eyes}${mouth}
+  <rect x="4" y="50" width="12" height="24" rx="6" fill="#ff5d8f"/><rect x="104" y="50" width="12" height="24" rx="6" fill="#ff5d8f"/>
+  <rect x="30" y="102" width="60" height="40" rx="16" fill="#fff"/><rect x="30" y="128" width="60" height="14" rx="7" fill="#dfe6fb"/>
+  <circle cx="60" cy="118" r="8" fill="#20c997"/></svg>`;
+}
+const stage=(m,t)=>`<div class="stage">${bot(m)}<div class="bub">${t}</div></div>`;
+const bar=(i,n)=>`<div class="prog"><i style="width:${Math.round(i/n*100)}%"></i></div>`;
+let view='home',st={};
+function go(v,o){view=v;st=o||{};render();window.scrollTo(0,0)}
+function render(){
+  const t=S.l1+S.l2+S.l3+S.l4;$('#tot').textContent='★ '+t+' / 12';
+  app.innerHTML=V[view]();
+}
+const backBtn='<div class="row" style="margin:0 0 6px"><button class="back" data-a="go" data-v="home">← กลับแผนที่</button></div>';
+
+/* ---------- หน้าแรก ---------- */
+const LV=[
+ {k:'l1',c:'#ff5d8f',t:'นักสืบจับผิด AI',s:'บิตตอบมาแล้ว ถูกจริงไหม? แล้วน้องนายตรวจยังไง?'},
+ {k:'l2',c:'#20c997',t:'ครูฝึกหุ่นยนต์',s:'สอนบิตแยกแอปเปิลจากตัวอย่าง แล้วซ่อมเมื่อบิตเข้าใจผิด'},
+ {k:'l3',c:'#ff9f1c',t:'ยอดนักตั้งคำถาม',s:'ทายสัตว์ลับให้ได้ ด้วยคำถามน้อยข้อที่สุด'},
+ {k:'l4',c:'#7b5cff',t:'ตรวจการบ้านทีละขั้น',s:'บิตทำการบ้านให้ หาให้เจอว่าผิดขั้นไหน'}];
+const V={};
+const dailyCard=()=>{const d=S.days[dkey()],sk=streak();return`<button class="st daily" data-a="go" data-v="daily"><div class="lt"><h3>${d?'ภารกิจวันนี้สำเร็จแล้ว ✓':'ภารกิจวันนี้ (ประมาณ 10 นาที)'}</h3><span class="pill2">ต่อเนื่อง ${sk} วัน</span></div><span>ระดับ <b>${S.lv}</b> ${LVN[S.lv-1]} · โจทย์ใหม่ทุกวัน ได้ 80% ขึ้นไปเลื่อนระดับ</span><div class="bar2"><i style="width:${S.lv*10}%;background:#ff5d8f"></i></div><span class="muted">${d?'วันนี้ได้ '+d.sc+'/'+d.mx+' · กดเพื่อฝึกเพิ่ม':'จับผิดบิต 4 ข้อ · ตรวจการบ้าน 2 ข้อ · คำถามคิดลึก 1 ข้อ'}</span></button>`};
+V.home=()=>stage('yay','สวัสดี <b>น้องนาย</b>! เราชื่อ <b>น้องบิต</b> หุ่นยนต์ AI ตัวน้อย เราตอบเร็วมาก แต่บางทีก็ <b>ตอบผิด</b> นะ มาช่วยเราฝึกหน่อยนะ น้องนายเป็น <b>ครูฝึก</b> ของเรา!')+dailyCard()+
+ '<h4>ด่านฝึกพื้นฐาน</h4><div class="map">'+LV.map((l,i)=>`<button class="st" data-a="go" data-v="${l.k}"><span class="n" style="background:${l.c}">${i+1}</span><h3>${l.t}</h3><span class="muted">${l.s}</span>${stars(S[l.k])}</button>`).join('')+'</div>'+
+ (open4()?`<div class="map" style="margin-top:14px"><button class="st" data-a="go" data-v="studio" style="grid-column:1/-1"><span class="n" style="background:#ffd23f;color:#3a2a00">5</span><h3>สตูดิโอสร้างเกมของน้องนาย</h3><span class="muted">ปลดล็อกแล้ว! ออกแบบเกมของตัวเอง ให้พ่อแม่และเพื่อนเล่น</span></button></div>`
+  :`<div class="st lock" style="margin-top:14px"><span class="n" style="background:rgba(255,255,255,.25)">5</span><h3>สตูดิโอสร้างเกม (ยังล็อกอยู่)</h3><span class="muted">ได้อย่างน้อย 2 ดาว ครบทั้ง 4 ด่าน เพื่อปลดล็อก · ผ่านแล้ว ${passed()} / 4 ด่าน</span></div>`)+
+ (S.my.length?'<h4>เกมที่น้องนายสร้าง</h4><div class="map">'+S.my.map((g,i)=>`<button class="st" data-a="play" data-v="${i}"><span class="n" style="background:${esc(g.col)}">${esc(g.em)}</span><h3>${esc(g.title)}</h3><span class="muted">${g.qs.length} คำถาม · กดเพื่อเล่น</span></button>`).join('')+'</div>':'')+
+ '<div class="big"><button class="parent" style="margin-top:16px" data-a="go" data-v="stats">สถิติของน้องนาย</button><button class="parent" style="margin-top:16px" data-a="go" data-v="parent">มุมพ่อแม่</button></div>';
+
+/* ---------- ด่าน 1 จับผิด AI ---------- */
+const L1=[
+ {q:'แมงมุมมีกี่ขา?',a:'แมงมุมมี 6 ขา เหมือนแมลงทั่วไปเลย',ok:0,how:['เชื่อเลย เพราะบิตพูดมั่นใจมาก','ดูรูปแมงมุมในหนังสือ แล้วนับขาเอง','ถามบิตซ้ำอีกรอบ'],b:1,why:'แมงมุมมี 8 ขา และไม่ใช่แมลง (แมลงมี 6 ขา) ตรวจได้จากหนังสือหรือดูของจริง'},
+ {q:'47 + 28 เท่ากับเท่าไร?',a:'47 + 28 = 75',ok:1,how:['คิดอีกวิธี: 47 + 3 = 50 แล้ว 50 + 25 = 75','เดาว่าน่าจะถูก','ดูว่าตัวเลขสวยไหม'],b:0,why:'ถูกต้อง! การคิดอีกวิธีหนึ่งแล้วได้เท่ากัน ทำให้มั่นใจได้จริง'},
+ {q:'เดือนเมษายน ประเทศไทยอากาศเป็นยังไง?',a:'เมษายนหิมะตกทั่วประเทศไทย หนาวที่สุดของปี',ok:0,how:['จริงแน่ เพราะคำตอบละเอียด','นึกถึงชีวิตจริง: สงกรานต์เราเล่นน้ำเพราะอากาศร้อน','นับจำนวนคำในคำตอบ'],b:1,why:'เมษายนเป็นหน้าร้อน ร้อนที่สุดของปี ใช้สิ่งที่เรารู้จากชีวิตจริงมาตรวจได้'},
+ {q:'9 × 7 เท่ากับเท่าไร?',a:'9 × 7 = 56',ok:0,how:['ใช้วิธีอื่น: 10 × 7 = 70 แล้วลบออก 7 ได้ 63','เชื่อเพราะ AI เก่งเลข','ดูแค่ว่าเป็นเลขคู่'],b:0,why:'9 × 7 = 63 ส่วน 56 คือ 8 × 7 AI ก็คิดเลขพลาดได้ เราต้องตรวจเสมอ'},
+ {q:'ปลาวาฬเป็นปลาใช่ไหม?',a:'ใช่ ปลาวาฬเป็นปลา เพราะอาศัยอยู่ในน้ำ',ok:0,how:['ทุกอย่างที่อยู่ในน้ำเป็นปลา','ดูลักษณะ: ปลาวาฬหายใจด้วยปอด และเลี้ยงลูกด้วยนม','ชื่อมีคำว่าปลา ก็ต้องเป็นปลา'],b:1,why:'ปลาวาฬเป็นสัตว์เลี้ยงลูกด้วยนม เหตุผลว่า "อยู่ในน้ำ" ยังไม่พอ เพราะเต่ากับกบก็อยู่ในน้ำได้'},
+ {q:'ถ้าเห็นพื้นเปียก แปลว่าอะไร?',a:'พื้นเปียก แปลว่าฝนตกแน่นอน 100%',ok:0,how:['คิดหาเหตุอื่น: อาจมีคนรดน้ำต้นไม้ หรือน้ำหก','ฝนตกแล้วพื้นเปียก ก็ต้องกลับกันได้','ถ้าบิตบอก 100% ก็ต้องจริง'],b:0,why:'ฝนตกทำให้พื้นเปียกก็จริง แต่พื้นเปียกเกิดจากเหตุอื่นได้ด้วย เจอคำว่า "แน่นอน 100%" ต้องระวัง'},
+ {q:'มีคนอาศัยอยู่บนดาวอังคารไหม?',a:'มีสิ ตอนนี้มีคนอยู่บนดาวอังคาร 100 คน ในเมืองชื่อมาร์สทาวน์',ok:0,how:['ถามว่า "ข้อมูลนี้มาจากไหน" แล้วตรวจกับหนังสือหรือข่าววิทยาศาสตร์','ชื่อเมืองฟังดูจริง ก็น่าจะจริง','มีตัวเลขชัดเจน แปลว่าถูก'],b:0,why:'ยังไม่มีคนไปอยู่บนดาวอังคาร AI บางครั้ง "แต่งเรื่อง" ขึ้นมาได้อย่างมั่นใจ ต้องถามหาที่มาเสมอ'},
+ {q:'ครึ่งหนึ่งของ 50 คือเท่าไร?',a:'ครึ่งหนึ่งของ 50 คือ 25',ok:1,how:['ตรวจย้อนกลับ: 25 + 25 = 50 จึงถูก','ตัวเลขน้อยลงก็ถูกแล้ว','ไม่ต้องตรวจ'],b:0,why:'ถูกต้อง! ตรวจย้อนกลับด้วยการบวก 25 + 25 = 50'}];
+V.l1=()=>{
+  if(st.i==null)Object.assign(st,{i:0,sc:0,ph:'j'});
+  if(st.i>=L1.length){const n=st.sc>=14?3:st.sc>=10?2:1;finish('l1',n,st.sc,16);
+    return backBtn+stage('yay','เก่งมาก! น้องนายไม่เชื่อบิตง่ายๆ แถมรู้วิธีตรวจด้วย')+`<div class="panel end"><h2>จบด่านนักสืบ</h2>${stars(n)}<p>ได้ ${st.sc} จาก 16 คะแนน</p><div class="note"><b>คุยกับพ่อแม่:</b> ข้อไหนที่บิตพูดมั่นใจที่สุด แต่ผิด? เราจะรู้ได้ยังไงว่า AI กำลังแต่งเรื่อง?</div><div class="row" style="justify-content:center"><button class="go" data-a="go" data-v="l1">เล่นอีกครั้ง</button><button class="pk" data-a="go" data-v="home">ไปด่านต่อไป</button></div></div>`}
+  const d=L1[st.i];
+  let h=backBtn+bar(st.i,L1.length)+stage(st.ph==='e'&&!st.allok?'hmm':'ok',`<span class="muted">คำถาม: ${d.q}</span><br>บิตตอบว่า: <b>${d.a}</b>`);
+  h+='<div class="panel">';
+  if(st.ph==='j'){h+=`<h2>คำตอบของบิตถูกหรือผิด?</h2><div class="big"><button class="mt" data-a="j" data-v="1">ถูก</button><button class="pk" data-a="j" data-v="0">ผิด</button></div>`}
+  else{
+    h+=`<div class="note ${st.jok?'ok':'no'}">${st.jok?'ใช่แล้ว! ':'ยังไม่ใช่นะ '}คำตอบของบิต<b>${d.ok?'ถูก':'ผิด'}</b></div><h2 style="margin-top:14px">น้องนายจะตรวจยังไงดี?</h2><div class="opts">`+
+     d.how.map((o,k)=>{let c='';if(st.ph==='e'){if(k===d.b)c='good';else if(k===st.hp)c='bad'}return`<button class="opt ${c}" data-a="h" data-v="${k}" ${st.ph==='e'?'disabled':''}>${o}</button>`}).join('')+'</div>';
+    if(st.ph==='e')h+=`<div class="note">${d.why}</div><div class="row"><button class="go" data-a="n1">ข้อต่อไป →</button><span class="muted">คะแนน ${st.sc}</span></div>`;
+  }
+  return h+'</div>';
+};
+
+/* ---------- ด่าน 2 ครูฝึกหุ่นยนต์ ---------- */
+const COL={red:'#e63946',green:'#5fbf3a',yellow:'#ffd23f',orange:'#ff8c1a'};
+const F={
+ aR:{n:'แอปเปิลแดง',c:'red',s:'r',t:1,y:1},aG:{n:'แอปเปิลเขียว',c:'green',s:'r',t:1,y:1},aY:{n:'แอปเปิลเหลือง',c:'yellow',s:'r',t:1,y:1},
+ bR:{n:'ลูกบอลแดง',c:'red',s:'r',t:0,y:0,ball:1},bG:{n:'ลูกบอลเขียว',c:'green',s:'r',t:0,y:0,ball:1},bY:{n:'ลูกบอลเหลือง',c:'yellow',s:'r',t:0,y:0,ball:1},
+ ban:{n:'กล้วย',c:'yellow',s:'l',t:0,y:0},cu:{n:'แตงกวา',c:'green',s:'l',t:0,y:0},or:{n:'ส้ม',c:'orange',s:'r',t:0,y:0}};
+function fr(k){const f=F[k],c=COL[f.c];
+  if(f.s==='l')return`<svg viewBox="0 0 64 64"><path d="M10 44q22 14 44-22" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M14 42q18 9 36-16" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+  let s=`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="18" ry="4" fill="rgba(0,0,0,.12)"/><circle cx="32" cy="36" r="20" fill="${c}"/><circle cx="25" cy="29" r="5" fill="rgba(255,255,255,.5)"/>`;
+  if(f.ball)s+=`<path d="M13 32q19 8 38 0" stroke="#fff" stroke-width="4" fill="none"/>`;
+  if(f.t)s+=`<path d="M32 18q1-8 5-11" stroke="#7a4b1e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M35 12q9-7 14 0q-8 5-14 0z" fill="#3aa13a"/>`;
+  if(k==='or')s+=`<circle cx="32" cy="17" r="3" fill="#3aa13a"/>`;
+  return s+'</svg>'}
+const TEST=['aG','aY','bR','or'];
+const BASE=[['aR',1],['aR',1],['bG',0],['ban',0]];
+const TRAY=['aG','aY','bR','bY','cu'];
+function dist(a,b){a=F[a];b=F[b];return(a.c!==b.c?2:0)+(a.s!==b.s?1:0)+(a.t!==b.t?1:0)}
+function guess(k,train){let m=99,near=[];train.forEach(([t,l])=>{const d=dist(k,t);if(d<m){m=d;near=[[t,l]]}else if(d===m)near.push([t,l])});
+  const y=near.filter(x=>x[1]).length,n=near.length-y;return{g:y>n?1:n>y?0:-1,near:near[0][0]}}
+const trainSet=()=>BASE.concat(TRAY.filter(k=>st.lab[k]!=null).map(k=>[k,st.lab[k]]));
+V.l2=()=>{
+  if(!st.ph)Object.assign(st,{ph:'a',lab:{},runs:0,diag:null});
+  const tr=trainSet();
+  const res=st.ran?TEST.map(k=>{const r=guess(k,tr);return{k,...r,ok:r.g===F[k].y}}):null;
+  const allok=res&&res.every(r=>r.ok);
+  let msg=st.ph==='a'?'เพื่อนช่วยสอนเราด้วยรูปบนชั้นนี้แล้ว เราจำได้ว่าแอปเปิลหน้าตาเป็นยังไง! กด <b>ทดสอบ</b> ดูสิ':
+   st.ph==='b'?'อ้าว... เราตอบผิดหลายข้อเลย <b>ทำไมนะ?</b>':
+   allok?'เย้! ตอนนี้เราแยกแอปเปิลได้ถูกหมดแล้ว เพราะน้องนายสอนด้วยตัวอย่างที่ <b>หลากหลาย</b>':'ช่วยหยิบตัวอย่างใหม่จากตะกร้ามาสอนเรา แล้วบอกว่า <b>ใช่</b> หรือ <b>ไม่ใช่</b> แอปเปิล';
+  let h=backBtn+stage(allok?'yay':st.ph==='b'?'hmm':'ok',msg)+'<div class="panel">';
+  h+='<h2>ชั้นความจำของบิต</h2><p class="muted" style="margin:0">ตัวอย่างที่ใช้สอน บิตจะเทียบของใหม่กับตัวอย่างที่ "หน้าตาเหมือนที่สุด"</p><div class="shelf">'+
+    tr.map(([k,l])=>`<div class="it">${fr(k)}${F[k].n}<br><span class="tag ${l?'y':'n'}">${l?'ใช่แอปเปิล':'ไม่ใช่'}</span></div>`).join('')+'</div>';
+  if(st.ph==='c'&&!allok){h+='<h4>ตะกร้าตัวอย่างใหม่</h4><p class="muted" style="margin:0">กดเลือกป้ายให้ถูก ถ้าติดป้ายผิด บิตก็จะเรียนผิดตามไปด้วย</p><div class="shelf">'+
+    TRAY.map(k=>{const l=st.lab[k];return`<div class="it">${fr(k)}${F[k].n}<div class="lab"><button class="y ${l===1?'on':''}" data-a="lab" data-v="${k}:1">ใช่</button><button class="n ${l===0?'on':''}" data-a="lab" data-v="${k}:0">ไม่ใช่</button></div></div>`}).join('')+'</div>'}
+  if(res){h+='<h4>ผลทดสอบ (ของลูกใหม่ที่บิตไม่เคยเห็น)</h4><div class="shelf">'+
+    res.map(r=>`<div class="it r${r.ok?1:0}">${fr(r.k)}${F[r.k].n}<br><span class="tag ${r.g===1?'y':r.g===0?'n':'q'}">บิต: ${r.g===1?'แอปเปิล':r.g===0?'ไม่ใช่':'ไม่แน่ใจ'}</span><br><span class="muted" style="font-size:13px">เหมือน${F[r.near].n}</span><br><b>${r.ok?'✓ ถูก':'✗ ผิด'}</b></div>`).join('')+'</div>'}
+  if(st.ph==='a'||st.ph==='c'&&!allok)h+=`<div class="row"><button class="go" data-a="run">${st.ph==='a'?'ทดสอบบิต':'สอนใหม่แล้วทดสอบ'}</button>${st.runs?`<span class="muted">ทดสอบแล้ว ${st.runs} ครั้ง</span>`:''}</div>`;
+  if(st.ph==='b'){const O=['บิตขี้เกียจ ไม่ตั้งใจทำ','ตัวอย่างแอปเปิลที่ใช้สอนมีแต่สีแดง และไม่มีลูกบอลสีแดงให้เทียบ ข้อมูลไม่หลากหลาย','แอปเปิลสีเขียวกับสีเหลืองไม่ใช่แอปเปิลจริงๆ'];
+    h+='<h2 style="margin-top:16px">ทำไมบิตถึงตอบผิด?</h2><div class="opts">'+O.map((o,k)=>`<button class="opt ${st.diag!=null?(k===1?'good':k===st.diag?'bad':''):''}" data-a="dg" data-v="${k}" ${st.diag!=null?'disabled':''}>${o}</button>`).join('')+'</div>';
+    if(st.diag!=null)h+=`<div class="note">AI เรียนรู้จาก <b>ตัวอย่าง</b> ถ้าตัวอย่างมีแต่แอปเปิลแดง บิตก็คิดว่า "แอปเปิลต้องแดง" และเห็นอะไรแดงๆ กลมๆ ก็ว่าเป็นแอปเปิล นี่เรียกว่า <b>อคติจากข้อมูล</b></div><div class="row"><button class="go" data-a="fix">ไปซ่อมบิตกัน →</button></div>`}
+  if(allok&&st.ph==='c'){const n=(st.diag===1?1:0)+(st.runs<=2?2:st.runs<=4?1:0)||1;finish('l2',Math.min(3,n),st.runs,0,'ทดสอบ '+st.runs+' ครั้ง');
+    h+=`<div class="note ok"><b>ผ่านด่าน!</b> ${stars(Math.min(3,n))}<br>น้องนายเพิ่งทำงานแบบนักสร้าง AI ตัวจริง: ทดสอบ เจอจุดผิด หาสาเหตุ แล้วแก้ที่ข้อมูล</div><div class="note"><b>คุยกับพ่อแม่:</b> ถ้าสอน AI ให้รู้จัก "คุณหมอ" ด้วยรูปผู้ชายอย่างเดียว จะเกิดอะไรขึ้น?</div><div class="row"><button class="go" data-a="go" data-v="l2">เล่นอีกครั้ง</button><button class="pk" data-a="go" data-v="home">กลับแผนที่</button></div>`}
+  return h+'</div>';
+};
+
+/* ---------- ด่าน 3 ตั้งคำถาม ---------- */
+const AN=[{n:'แมว',e:'🐱',a:{leg:1,fly:0,wat:0,big:0,milk:1,shell:0,six:0}},{n:'ปลา',e:'🐟',a:{leg:0,fly:0,wat:1,big:0,milk:0,shell:0,six:0}},
+ {n:'นก',e:'🐦',a:{leg:1,fly:1,wat:0,big:0,milk:0,shell:0,six:0}},{n:'กบ',e:'🐸',a:{leg:1,fly:0,wat:1,big:0,milk:0,shell:0,six:0}},
+ {n:'ช้าง',e:'🐘',a:{leg:1,fly:0,wat:0,big:1,milk:1,shell:0,six:0}},{n:'งู',e:'🐍',a:{leg:0,fly:0,wat:0,big:0,milk:0,shell:0,six:0}},
+ {n:'เต่า',e:'🐢',a:{leg:1,fly:0,wat:1,big:0,milk:0,shell:1,six:0}},{n:'ผีเสื้อ',e:'🦋',a:{leg:1,fly:1,wat:0,big:0,milk:0,shell:0,six:1}}];
+const Q=[['leg','มีขาไหม?'],['fly','บินได้ไหม?'],['wat','ชอบอยู่ในน้ำไหม?'],['milk','เลี้ยงลูกด้วยนมไหม?'],['big','ตัวใหญ่กว่าคนไหม?'],['shell','มีกระดองไหม?'],['six','มีขา 6 ขาไหม?'],['ani','เป็นสัตว์ใช่ไหม?']];
+V.l3=()=>{
+  if(st.sec==null)Object.assign(st,{sec:Math.floor(Math.random()*8),out:[],asked:[],log:[]});
+  const left=AN.map((x,i)=>i).filter(i=>!st.out.includes(i));const done=left.length===1;const qn=st.asked.length;
+  let msg=done?`เก่งมาก! สัตว์ลับคือ <b>${AN[st.sec].n}</b> น้องนายใช้ <b>${qn}</b> คำถาม`:qn?st.log[st.log.length-1]:'เราซ่อนสัตว์ไว้ 1 ตัว ถามเราได้ด้วยคำถาม <b>ใช่/ไม่ใช่</b> ลองใช้คำถามให้น้อยที่สุดนะ';
+  let h=backBtn+stage(done?'yay':'ok',msg)+'<div class="panel"><h2>สัตว์ลับคือตัวไหน?</h2><p class="muted" style="margin:0">เหลืออยู่ '+left.length+' ตัว · ถามไปแล้ว '+qn+' ข้อ · แตะที่สัตว์เพื่อทายได้เลย</p><div class="zoo">'+
+   AN.map((x,i)=>`<button class="an ${st.out.includes(i)?'out':''} ${done&&i===st.sec?'win':''}" data-a="ga" data-v="${i}" ${done||st.out.includes(i)?'disabled':''}><span>${x.e}</span>${x.n}</button>`).join('')+'</div>';
+  if(!done)h+='<h4>เลือกคำถาม</h4><div class="qs">'+Q.map(([k,t])=>`<button data-a="ask" data-v="${k}" ${st.asked.includes(k)?'disabled':''}>${t}</button>`).join('')+'</div><div class="note"><b>เคล็ดลับ:</b> คำถามที่ดี จะแบ่งสัตว์ออกเป็น 2 กลุ่มพอๆ กัน ไม่ว่าคำตอบจะเป็น "ใช่" หรือ "ไม่ใช่" ก็ตัดออกได้เยอะ</div>';
+  else{const n=qn<=3?3:qn<=5?2:1;finish('l3',n,qn,0,'ใช้ '+qn+' คำถาม');h+=`<div class="note ok">${stars(n)}<br>ใช้ ${qn} คำถาม ${qn<=3?'สุดยอด! เป็นนักตั้งคำถามตัวจริง':'ลองเล่นอีกรอบ หาคำถามที่ตัดได้ครึ่งหนึ่งพอดีดูนะ'}</div><div class="note"><b>คุยกับพ่อแม่:</b> คำถามไหนที่ตัดสัตว์ได้มากที่สุด? ทำไมคำถาม "เป็นสัตว์ใช่ไหม" ถึงไม่ช่วยอะไรเลย?</div><div class="row"><button class="go" data-a="go" data-v="l3">เล่นอีกรอบ</button><button class="pk" data-a="go" data-v="home">กลับแผนที่</button></div>`}
+  return h+'</div>';
+};
+
+/* ---------- ด่าน 4 ตรวจการบ้าน ---------- */
+const L4=[
+ {p:'แม่ซื้อไข่ 3 แผง แผงละ 10 ฟอง ทำแตกไป 4 ฟอง เหลือไข่กี่ฟอง?',s:['ไข่ทั้งหมด 3 × 10 = 30 ฟอง','แตกไป 4 ฟอง จึงทำ 30 + 4 = 34','ตอบ เหลือ 34 ฟอง'],b:1,f:['30 − 4 = 26','30 + 4 = 34','10 − 4 = 6'],c:0,w:'ไข่แตกแปลว่าหายไป ต้องลบ ไม่ใช่บวก คำตอบที่ถูกคือ 26 ฟอง'},
+ {p:'มีส้ม 24 ผล แบ่งให้เพื่อน 4 คนเท่าๆ กัน ได้คนละกี่ผล?',s:['แบ่งเท่าๆ กัน ต้องใช้การหาร','24 ÷ 4 = 8','ตอบ ได้คนละ 8 ผล'],b:1,f:['24 − 4 = 20','24 ÷ 4 = 6','24 × 4 = 96'],c:1,w:'ตรวจโดยคูณย้อนกลับ: 4 × 6 = 24 จึงได้คนละ 6 ผล'},
+ {p:'ดินสอแท่งละ 5 บาท ซื้อ 6 แท่ง จ่ายแบงก์ 50 บาท ได้เงินทอนเท่าไร?',s:['ค่าดินสอ 5 × 6 = 30 บาท','เงินทอน 50 − 30 = 20 บาท','ตอบ ได้เงินทอน 20 บาท'],b:-1,w:'ข้อนี้บิตทำถูกทุกขั้น! การตรวจไม่ได้แปลว่าต้องหาที่ผิดให้เจอเสมอ บางทีคำตอบก็ถูกจริง'},
+ {p:'ลูกแมว 3 ตัว แต่ละตัวมี 4 ขา มีขารวมกี่ขา?',s:['แมว 1 ตัวมี 4 ขา','แมว 3 ตัว จึงทำ 3 + 4 = 7','ตอบ มีขารวม 7 ขา'],b:1,f:['4 − 3 = 1','3 × 4 = 12','3 + 4 = 7'],c:1,w:'แมวมี 3 ตัว ตัวละ 4 ขา คือ 4 + 4 + 4 หรือ 3 × 4 = 12 ขา'},
+ {p:'สวนมีต้นไม้ 4 แถว แถวละ 6 ต้น ปลูกเพิ่มอีก 5 ต้น มีทั้งหมดกี่ต้น?',s:['ต้นไม้เดิม 4 × 6 = 24 ต้น','ปลูกเพิ่ม 24 + 5 = 29 ต้น','ตอบ มีทั้งหมด 92 ต้น'],b:2,f:['ตอบ 24 ต้น','ตอบ 30 ต้น','ตอบ 29 ต้น'],c:2,w:'คิดถูกทุกขั้น แต่ตอนเขียนคำตอบสลับ 29 เป็น 92 ต้องเทียบคำตอบสุดท้ายกับขั้นตอนด้วย'}];
+const fixOk=d=>d.c;
+V.l4=()=>{
+  if(st.i==null)Object.assign(st,{i:0,sc:0,ph:'s'});
+  if(st.i>=L4.length){const n=st.sc>=9?3:st.sc>=6?2:1;finish('l4',n,st.sc,10);
+    return backBtn+stage('yay','ขอบคุณที่ช่วยตรวจการบ้านเรา! น้องนายดู <b>วิธีคิด</b> ทีละขั้น ไม่ได้ดูแค่คำตอบ')+`<div class="panel end"><h2>จบด่านตรวจการบ้าน</h2>${stars(n)}<p>ได้ ${st.sc} จาก 10 คะแนน</p><div class="note"><b>คุยกับพ่อแม่:</b> เล่าให้ฟังว่าข้อไหนยากที่สุด แล้วน้องนายรู้ได้ยังไงว่าขั้นนั้นผิด ลองแต่งโจทย์ให้บิตทำ 1 ข้อ!</div><div class="row" style="justify-content:center"><button class="go" data-a="go" data-v="l4">เล่นอีกครั้ง</button><button class="pk" data-a="go" data-v="home">กลับแผนที่</button></div></div>`}
+  const d=L4[st.i];const C=d.b<0?-1:fixOk(d);
+  let h=backBtn+bar(st.i,L4.length)+stage(st.ph==='e'?'yay':'hmm',`โจทย์: <b>${d.p}</b><br><span class="muted">บิตทำให้แล้ว ช่วยตรวจทีละขั้นหน่อย</span>`)+'<div class="panel">';
+  h+='<h2>'+(st.ph==='s'?'แตะขั้นที่ผิด (หรือบอกว่าถูกหมด)':st.ph==='f'?'ขั้นนี้ที่ถูกควรเป็นแบบไหน?':'เฉลย')+'</h2><div class="steps">'+
+   d.s.map((x,k)=>{let c='';if(st.ph!=='s'){if(k===d.b)c='bad';else if(k===st.pk)c='bad'}if(st.ph==='e'&&k!==d.b&&d.b>=0&&k!==st.pk)c='good';return`<button class="step ${c}" data-a="sp" data-v="${k}" ${st.ph!=='s'?'disabled':''}><i>${k+1}</i>${x}</button>`}).join('')+'</div>';
+  if(st.ph==='s')h+='<div class="row"><button class="mt" data-a="sp" data-v="-1">ถูกทุกขั้นแล้ว</button></div>';
+  if(st.ph==='f')h+=`<div class="note ${st.sok?'ok':'no'}">${st.sok?'เจอแล้ว! ขั้นที่ '+(d.b+1)+' ผิดจริง':'ยังไม่ใช่ ขั้นที่ผิดคือขั้นที่ '+(d.b+1)}</div><div class="opts">`+d.f.map((o,k)=>`<button class="opt" data-a="fx" data-v="${k}">${o}</button>`).join('')+'</div>';
+  if(st.ph==='e'){if(d.b<0)h+=`<div class="note ${st.sok?'ok':'no'}">${st.sok?'ถูกต้อง! ':'ข้อนี้ถูกหมดนะ '}</div>`;
+    else h+=`<div class="note ${st.fok?'ok':'no'}">${st.fok?'แก้ถูก! ':'ที่ถูกคือ '+d.f[C]}</div>`;
+    h+=`<div class="note">${d.w}</div><div class="row"><button class="go" data-a="n4">ข้อต่อไป →</button><span class="muted">คะแนน ${st.sc}</span></div>`}
+  return h+'</div>';
+};
+
+
+/* ---------- รหัสพ่อแม่ ---------- */
+let pOK=0;
+const ph=x=>String(hash('bit|'+x));
+V.gate=()=>{const set=!S.pin;let h=backBtn+stage('ok',set?'มุมนี้สำหรับ <b>พ่อแม่</b> ตั้งรหัสก่อนนะ':'มุมนี้สำหรับ <b>พ่อแม่</b> ใส่รหัสก่อนนะ')+'<div class="panel" style="max-width:520px">';
+  if(st.forgot){h+=`<h2>ลืมรหัส</h2><p class="muted">ตอบโจทย์ของผู้ใหญ่ข้อนี้ให้ถูก เพื่อตั้งรหัสใหม่</p><label for="fa">${st.fq[0]} × ${st.fq[1]} = ?</label><input id="fa" inputmode="numeric" autocomplete="off"><div class="row"><button class="go" data-a="pfa">ตรวจคำตอบ</button><button class="ghost" data-a="pfc">ยกเลิก</button></div>`}
+  else if(set)h+='<h2>ตั้งรหัสพ่อแม่</h2><p class="muted">ตัวเลข 4–6 หลัก ใช้เข้ามุมพ่อแม่และรีเซตคะแนน</p><label for="p1">รหัสใหม่</label><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label for="p2" style="display:block;margin-top:8px">พิมพ์ซ้ำอีกครั้ง</label><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="row"><button class="go" data-a="pset">ตั้งรหัส</button></div>';
+  else h+='<h2>ใส่รหัสพ่อแม่</h2><label for="p1">รหัส</label><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="row"><button class="go" data-a="pin">เข้า</button><button class="ghost" data-a="pfg">ลืมรหัส</button></div>';
+  if(st.pe)h+=`<p class="warn">${st.pe}</p>`;
+  return h+'</div>'};
+
+/* ---------- มุมพ่อแม่ ---------- */
+const TIPS=[
+ ['ถาม "หนูคิดยังไง" ก่อนถาม "ได้เท่าไร"','ชมวิธีคิดและความพยายาม มากกว่าคะแนนหรือคำตอบที่ถูก (บทความข้อ 1 และ 3)'],
+ ['กติกาบ้านเรา: ทำเองก่อน แล้วค่อยใช้ AI','ให้ลูกลองคิดเองก่อน แล้วใช้ AI ช่วยตรวจหรืออธิบาย ไม่ใช้ AI ทำการบ้านแทน'],
+ ['AI ตอบแล้ว ต้องตรวจ 1 วิธี','นับเอง คิดอีกวิธี ดูหนังสือ หรือถามว่า "ข้อมูลนี้มาจากไหน" ฝึกให้เป็นนิสัย (ด่าน 1 และ 4)'],
+ ['ให้ลูกเป็น "ผู้สร้าง" ไม่ใช่แค่ผู้ใช้','ลองเครื่องมือฟรีที่ให้เด็กสอน AI เองได้ เช่น Teachable Machine หรือ Scratch ทำด้วยกันกับพ่อแม่ (ด่าน 2)'],
+ ['คุยเรื่องอคติของ AI แบบง่ายๆ','"ถ้าสอนด้วยตัวอย่างแบบเดียว AI ก็คิดแบบเดียว" ชวนหาตัวอย่างในชีวิตจริง'],
+ ['พ่อแม่เป็น "ผู้ออกแบบโจทย์"','ตั้งคำถามปลายเปิด เช่น "ถ้า...จะเป็นยังไง" ปล่อยให้ลูกผิดได้ แล้วชวนหาว่าผิดตรงไหน'],
+ ['วันละ 15–20 นาทีพอ','เล่น 1 ด่าน แล้วคุย 1 คำถามท้ายด่าน สำคัญกว่าเล่นนานๆ คนเดียว']];
+V.parent=()=>backBtn+`<div class="panel"><h2>มุมพ่อแม่: หลักฝึกน้องนายในยุค AI</h2><p class="muted">สรุปจากบทความ "AI Transformation Thailand: เมื่อ AI เก่งขึ้น แต่เด็กไทยอาจคิดน้อยลง" หัวใจคือ ให้ลูก <b>คิดเป็น สร้างเป็น และใช้ AI ขยายความคิด</b> ไม่ใช่ใช้แทนการคิด</p><ol class="tips">`+
+ TIPS.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')+`</ol><h4>เกมนี้ฝึกอะไร</h4><p>ด่าน 1 ตรวจสอบและวิพากษ์คำตอบ AI · ด่าน 2 เข้าใจว่า AI เรียนจากข้อมูลและมีอคติได้ · ด่าน 3 ฝึกตั้งคำถาม · ด่าน 4 วัดที่กระบวนการคิด ไม่ใช่แค่คำตอบสุดท้าย · ด่าน 5 เป็นผู้สร้าง ออกแบบเกมเอง</p><h4>ตั้งค่าสำหรับพ่อแม่</h4><p class="muted">สตูดิโอสร้างเกมจะปลดล็อกเองเมื่อน้องนายได้ 2 ดาวขึ้นไปครบ 4 ด่าน ถ้าเปิดเกมขณะล็อกอิน Claude บัญชีเดียวกัน ดาว ระดับ สถิติ และเกมที่สร้างจะตามไปทุกเครื่อง (ป้าย "☁ ซิงก์แล้ว" มุมบน) ถ้าไม่ได้ล็อกอิน จะเก็บไว้ในเครื่องนั้นเท่านั้น</p><div class="row"><button class="ghost" data-a="unl">${S.unlock?'ล็อกสตูดิโอกลับ':'ปลดล็อกสตูดิโอทันที'}</button><button class="ghost" data-a="go" data-v="stats">ดูสถิติ / รีเซตคะแนน</button><button class="ghost" data-a="chpin">เปลี่ยนรหัสพ่อแม่</button></div></div>`;
+
+
+/* ---------- สตูดิโอสร้างเกม ---------- */
+const EM=['🦄','🐱','🚀','🐉','🌈','🤖','🐼','🌟'],CL=['#ff5d8f','#20c997','#ff9f1c','#7b5cff','#2f6bff','#e63946'];
+const blankQ=()=>({q:'',c:['','',''],ok:0,why:''});
+const enc=g=>btoa(unescape(encodeURIComponent(JSON.stringify(g))));
+const dec=t=>{const g=JSON.parse(decodeURIComponent(escape(atob(t.trim()))));if(!g||!Array.isArray(g.qs)||!g.qs.length)throw 0;
+  return{title:String(g.title||'เกมใหม่').slice(0,60),em:EM.includes(g.em)?g.em:'🌟',col:CL.includes(g.col)?g.col:CL[0],qs:g.qs.slice(0,30).map(q=>({q:String(q.q||''),c:[0,1,2].map(i=>String((q.c||[])[i]||'')),ok:[0,1,2].includes(q.ok)?q.ok:0,why:String(q.why||'')}))}};
+function review(d){const e=[],w=[];
+  if(!d.title.trim())e.push('ตั้งชื่อเกมก่อนนะ');
+  if(d.qs.length<3)e.push('เกมควรมีอย่างน้อย 3 คำถาม (ตอนนี้มี '+d.qs.length+')');
+  d.qs.forEach((q,i)=>{const n='ข้อ '+(i+1)+': ';
+    if(!q.q.trim())e.push(n+'ยังไม่ได้เขียนคำถาม');
+    if(q.c.some(c=>!c.trim()))e.push(n+'เติมตัวเลือกให้ครบ 3 ช่อง');
+    if(q.why.trim().length<6)e.push(n+'บอกเหตุผลด้วยว่า "ทำไมคำตอบนี้ถึงถูก"');
+    if(new Set(q.c.map(c=>c.trim())).size<3)w.push(n+'มีตัวเลือกซ้ำกัน');});
+  if(d.qs.length>=3&&new Set(d.qs.map(q=>q.ok)).size===1)w.push('คำตอบที่ถูกอยู่ช่องเดียวกันทุกข้อ คนเล่นอาจเดาได้ ลองสลับตำแหน่งดูไหม?');
+  return{e,w}}
+V.studio=()=>{
+  if(!open4())return backBtn+stage('hmm','สตูดิโอยังล็อกอยู่ ผ่านด่านระบบคิดให้ครบก่อนนะ!');
+  let h=backBtn+stage('yay','ตอนนี้ <b>น้องนาย</b> เป็น <b>นักออกแบบเกม</b> แล้ว! เกมที่ดีต้องมีคำถาม ตัวเลือก และ <b>เหตุผล</b> ว่าทำไมคำตอบถึงถูก')+'<div class="panel"><h2>สตูดิโอสร้างเกม</h2>';
+  if(st.flash)h+=`<div class="note ok">${st.flash}</div>`;
+  h+='<div class="row"><button class="go" data-a="newg">+ สร้างเกมใหม่</button></div>';
+  h+=S.my.length?'<div class="mine">'+S.my.map((g,i)=>`<div class="gm"><span class="ic" style="background:${esc(g.col)}">${esc(g.em)}</span><div><b>${esc(g.title)}</b> <span class="muted">${g.qs.length} คำถาม</span><div class="row"><button class="mt" data-a="play" data-v="${i}">เล่น</button><button class="ghost" data-a="edg" data-v="${i}">แก้ไข</button><button class="ghost" data-a="code" data-v="${i}">รหัสเกม</button><button class="ghost" data-a="delg" data-v="${i}">${st.del===i?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button></div></div></div>`).join('')+'</div>'
+    :'<p class="muted">ยังไม่มีเกม ลองสร้างเกมแรกเลย! ไอเดีย: คำถามเรื่องสัตว์ที่ชอบ, เลขที่เพิ่งเรียน, หรือ "เรื่องที่ AI อาจตอบผิด"</p>';
+  if(st.code!=null)h+=`<h4>รหัสของเกม "${esc(S.my[st.code].title)}"</h4><p class="muted" style="margin:0">ส่งรหัสนี้ทาง LINE ให้พ่อแม่หรือเพื่อน แล้ววางในช่อง "เพิ่มเกมจากรหัส" บนเครื่องอื่น</p><textarea rows="3" readonly id="cd">${esc(enc(S.my[st.code]))}</textarea><div class="row"><button class="go" data-a="cpy">คัดลอกรหัส</button>${st.cp?'<span class="muted">'+st.cp+'</span>':''}</div>`;
+  h+=`<h4>เพิ่มเกมจากรหัส</h4><textarea rows="2" id="imp" placeholder="วางรหัสเกมที่นี่"></textarea><div class="row"><button class="ghost" data-a="imp">เพิ่มเกม</button>${st.ie?'<span class="warn">'+st.ie+'</span>':''}</div>`;
+  return h+'</div>';
+};
+V.edit=()=>{if(!st.d)return V.studio();const d=st.d,r=st.rv;
+  let h=`<div class="row" style="margin:0 0 6px"><button class="back" data-a="go" data-v="studio">← กลับสตูดิโอ</button></div>`+stage(r&&r.e.length?'hmm':'ok',r?(r.e.length?'บิตช่วยตรวจแล้ว ยังมี <b>'+r.e.length+'</b> จุดที่ต้องแก้':'เยี่ยม! เกมพร้อมแล้ว กด <b>บันทึกเกม</b> ได้เลย'):'ออกแบบเกมของน้องนาย แต่ละข้อต้องบอก <b>เหตุผล</b> ด้วยนะ คนเล่นจะได้เรียนรู้')+'<div class="panel">';
+  h+=`<h2>${st.ei!=null?'แก้ไขเกม':'เกมใหม่'}</h2><label for="gt">ชื่อเกม</label><input id="gt" data-f="title" maxlength="60" value="${esc(d.title)}" placeholder="เช่น ผจญภัยโลกสัตว์ของน้องนาย">`;
+  h+='<h4>ตัวละคร</h4><div class="sw">'+EM.map(e=>`<button class="${d.em===e?'on':''}" data-a="em" data-v="${e}" aria-label="ตัวละคร">${e}</button>`).join('')+'</div>';
+  h+='<h4>สีเกม</h4><div class="sw">'+CL.map(c=>`<button class="${d.col===c?'on':''}" data-a="col" data-v="${c}" style="background:${c}" aria-label="สี"></button>`).join('')+'</div>';
+  h+=d.qs.map((q,i)=>`<div class="qc"><b>ข้อ ${i+1}</b><input data-f="q.${i}.q" value="${esc(q.q)}" placeholder="เขียนคำถาม">`+
+    q.c.map((c,j)=>`<div class="ch"><button class="${q.ok===j?'on':''}" data-a="ok" data-v="${i}:${j}" aria-label="ตั้งเป็นคำตอบที่ถูก">${q.ok===j?'ถูก':'ก ข ค'.split(' ')[j]}</button><input data-f="q.${i}.c.${j}" value="${esc(c)}" placeholder="ตัวเลือก ${'ก ข ค'.split(' ')[j]}"></div>`).join('')+
+    `<span class="muted">แตะปุ่มด้านซ้ายเพื่อเลือกคำตอบที่ถูก</span><textarea rows="2" data-f="q.${i}.why" placeholder="ทำไมคำตอบนี้ถึงถูก? (เพราะ...)">${esc(q.why)}</textarea>${d.qs.length>1?`<div><button class="ghost" data-a="delq" data-v="${i}">ลบข้อนี้</button></div>`:''}</div>`).join('');
+  h+='<div class="row"><button class="ghost" data-a="addq">+ เพิ่มคำถาม</button></div>';
+  if(r&&(r.e.length||r.w.length))h+='<div class="note '+(r.e.length?'no':'')+'"><b>บิตช่วยตรวจ:</b><ul class="log">'+r.e.map(x=>`<li>${esc(x)}</li>`).join('')+r.w.map(x=>`<li>ข้อแนะนำ: ${esc(x)}</li>`).join('')+'</ul></div>';
+  h+='<div class="row"><button class="pk" data-a="chk">ให้บิตช่วยตรวจ</button><button class="go" data-a="saveg">บันทึกเกม</button></div>';
+  return h+'</div>'};
+V.play=()=>{const g=S.my[st.g];if(!g)return backBtn;
+  const top=`<div class="stage"><svg viewBox="0 0 120 120" style="width:120px"><circle cx="60" cy="60" r="54" fill="${esc(g.col)}"/><text x="60" y="78" font-size="56" text-anchor="middle">${esc(g.em)}</text></svg><div class="bub">`;
+  if(st.i>=g.qs.length){finish('my',0,st.sc,g.qs.length,g.title);}
+  if(st.i>=g.qs.length)return backBtn+top+`จบเกม <b>${esc(g.title)}</b> แล้ว!</div></div><div class="panel end"><h2>ได้ ${st.sc} จาก ${g.qs.length} ข้อ</h2><div class="note"><b>คุยกันหน่อย:</b> คนเล่นชอบข้อไหน? ข้อไหนยากที่สุด? นักออกแบบเกมจะปรับข้อไหนให้ดีขึ้น?</div><div class="row" style="justify-content:center"><button class="go" data-a="play" data-v="${st.g}">เล่นอีกครั้ง</button><button class="pk" data-a="go" data-v="home">กลับแผนที่</button></div></div>`;
+  const q=g.qs[st.i];
+  let h=backBtn+bar(st.i,g.qs.length)+top+`<span class="muted">${esc(g.title)} · ข้อ ${st.i+1}</span><br><b>${esc(q.q)}</b></div></div><div class="panel"><div class="opts">`+
+    q.c.map((c,j)=>{let k='';if(st.pk!=null){if(j===q.ok)k='good';else if(j===st.pk)k='bad'}return`<button class="opt ${k}" data-a="pc" data-v="${j}" ${st.pk!=null?'disabled':''}>${esc(c)}</button>`}).join('')+'</div>';
+  if(st.pk!=null)h+=`<div class="note ${st.pk===q.ok?'ok':'no'}">${st.pk===q.ok?'ถูกต้อง!':'ยังไม่ใช่'} <b>เพราะ</b> ${esc(q.why)}</div><div class="row"><button class="go" data-a="pn">ข้อต่อไป →</button></div>`;
+  return h+'</div>'};
+
+
+
+/* ---------- ภารกิจรายวัน ---------- */
+const LVN=['นักคิดฝึกหัด','นักสังเกต','นักตรวจสอบ','นักสืบน้อย','นักสืบตัวจริง','นักวิเคราะห์','นักทดลอง','นักแก้ปัญหา','นักประดิษฐ์ความคิด','ปรมาจารย์นักคิด'];
+const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const hash=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const mk=r=>({f:r,i:(a,b)=>a+Math.floor(r()*(b-a+1)),p:arr=>arr[Math.floor(r()*arr.length)],sh:arr=>{arr=arr.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}});
+const streak=()=>{let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n};
+const FACT=[
+ [['ดวงอาทิตย์ขึ้นทางทิศตะวันออก',1,'ใช่ ดวงอาทิตย์ขึ้นทางทิศตะวันออกและตกทางทิศตะวันตก'],['1 สัปดาห์มี 5 วัน',0,'1 สัปดาห์มี 7 วัน ลองนับ จันทร์ถึงอาทิตย์ดู'],['น้ำแข็งละลายกลายเป็นน้ำ',1,'ใช่ เมื่อโดนความร้อน น้ำแข็งจะละลาย'],['ผึ้งมี 8 ขา',0,'ผึ้งเป็นแมลง มี 6 ขา สัตว์ที่มี 8 ขาคือแมงมุม'],['1 ปีมี 12 เดือน',1,'ใช่ มกราคมถึงธันวาคม 12 เดือน'],['ต้นไม้ต้องใช้แสงแดดสร้างอาหาร',1,'ใช่ ใบไม้ใช้แสงแดดสร้างอาหาร'],['ไก่เลี้ยงลูกด้วยนม',0,'ไก่เป็นสัตว์ปีก ออกลูกเป็นไข่'],['สีแดงผสมสีเหลืองได้สีเขียว',0,'แดงผสมเหลืองได้สีส้ม ถ้าอยากได้สีเขียวต้องผสมฟ้ากับเหลือง'],['เดือนกุมภาพันธ์มี 31 วันทุกปี',0,'กุมภาพันธ์มี 28 วัน บางปีมี 29 วัน'],['ปลาหายใจด้วยเหงือก',1,'ใช่ ปลาใช้เหงือกหายใจในน้ำ'],['ดวงจันทร์มีแสงสว่างในตัวเอง',0,'ดวงจันทร์สะท้อนแสงจากดวงอาทิตย์ ไม่มีแสงในตัวเอง'],['1 ชั่วโมงมี 60 นาที',1,'ใช่ 1 ชั่วโมง = 60 นาที']],
+ [['ค้างคาวเป็นนก เพราะบินได้',0,'ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม บินได้ไม่ได้แปลว่าเป็นนก'],['น้ำเดือดที่ 100 องศาเซลเซียส (ที่ระดับน้ำทะเล)',1,'ใช่ ที่ระดับน้ำทะเลน้ำเดือดที่ 100 องศาเซลเซียส'],['โลกโคจรรอบดวงอาทิตย์ 1 รอบใช้เวลา 1 วัน',0,'โคจรรอบดวงอาทิตย์ใช้ 1 ปี ส่วน 1 วันคือโลกหมุนรอบตัวเอง'],['แมงมุมเป็นแมลง',0,'แมงมุมมี 8 ขา ไม่ใช่แมลง แมลงมี 6 ขา'],['เพนกวินเป็นนกที่บินไม่ได้',1,'ใช่ เพนกวินเป็นนก แต่ใช้ปีกว่ายน้ำแทนการบิน'],['กรุงเทพฯ เป็นเมืองหลวงของประเทศไทย',1,'ใช่ กรุงเทพมหานครเป็นเมืองหลวง'],['เสียงเดินทางในอวกาศได้',0,'อวกาศไม่มีอากาศให้เสียงเดินทาง จึงเงียบสนิท'],['พืชทุกชนิดมีดอก',0,'ไม่ใช่ทุกชนิด เช่น เฟิร์นและมอสไม่มีดอก'],['ถ้าวันนี้วันจันทร์ อีก 3 วันจะเป็นวันพฤหัสบดี',1,'จันทร์ → อังคาร → พุธ → พฤหัสบดี ถูกต้อง'],['เต่าทะเลขึ้นมาวางไข่บนชายหาด',1,'ใช่ แม่เต่าทะเลขุดหลุมวางไข่บนหาดทราย'],['ทุกครั้งที่ท้องฟ้ามืดครึ้ม ฝนจะตกแน่นอน',0,'ฟ้าครึ้มแต่ฝนไม่ตกก็มีบ่อย คำว่า "ทุกครั้ง" และ "แน่นอน" ต้องระวัง'],['ดาวพฤหัสบดีเป็นดาวเคราะห์ที่ใหญ่ที่สุดในระบบสุริยะ',1,'ใช่ ดาวพฤหัสบดีใหญ่ที่สุด']],
+ [['เด็กทั้งห้องชอบสีฟ้า เพราะถามเพื่อน 3 คนแล้วบอกว่าชอบ',0,'ถามแค่ 3 คน สรุปทั้งห้องไม่ได้ ต้องถามให้มากพอ'],['ถ้า AI ตอบเร็วมาก แปลว่าคำตอบถูกแน่นอน',0,'ตอบเร็วไม่ได้แปลว่าถูก ต้องตรวจเสมอ'],['ข้อมูลที่หลายแหล่งบอกตรงกัน น่าเชื่อถือกว่าแหล่งเดียว',1,'ใช่ การเทียบหลายแหล่งช่วยให้มั่นใจขึ้น'],['ถ้าสอน AI ด้วยรูปแมวสีส้มอย่างเดียว AI อาจจำแมวสีดำไม่ได้',1,'ใช่ นี่คืออคติจากข้อมูล เหมือนด่านครูฝึกหุ่นยนต์'],['รูปภาพในอินเทอร์เน็ตเป็นของจริงทุกรูป',0,'รูปอาจถูกตัดต่อหรือสร้างด้วย AI ต้องดูที่มาก่อนเชื่อ'],['ไดโนเสาร์กับมนุษย์ยุคแรกอยู่ในยุคเดียวกัน',0,'ไดโนเสาร์สูญพันธุ์ไปนานมากก่อนจะมีมนุษย์'],['วาฬสีน้ำเงินเป็นสัตว์ที่ใหญ่ที่สุดเท่าที่รู้จัก',1,'ใช่ ใหญ่กว่าไดโนเสาร์ตัวไหนๆ ที่เคยพบ'],['ต้นไม้ที่สูงกว่า อายุมากกว่าต้นที่เตี้ยเสมอ',0,'ต้นไม้ต่างชนิดโตเร็วไม่เท่ากัน ความสูงจึงบอกอายุไม่ได้เสมอไป'],['AI รู้ทุกเรื่องที่เกิดขึ้นวันนี้',0,'AI เรียนจากข้อมูลเก่า อาจไม่รู้เรื่องใหม่ และอาจแต่งเรื่องได้'],['เราเห็นฟ้าแลบก่อนได้ยินฟ้าร้อง เพราะแสงเร็วกว่าเสียง',1,'ใช่ แสงเดินทางเร็วกว่าเสียงมาก'],['โยนเหรียญออกหัว 3 ครั้งติด ครั้งต่อไปต้องออกก้อยแน่นอน',0,'ทุกครั้งที่โยน โอกาสออกหัวหรือก้อยยังเท่าเดิม'],['คนที่พูดอย่างมั่นใจ พูดถูกเสมอ',0,'ความมั่นใจไม่ใช่หลักฐาน ต้องดูเหตุผลและข้อมูล']]];
+const TALK=['ถ้าโลกนี้ไม่มีกลางคืน จะเกิดอะไรขึ้นบ้าง?','ถ้าสร้างหุ่นยนต์ได้ 1 ตัว อยากให้ช่วยแก้ปัญหาอะไร เพราะอะไร?','ทำไมเราต้องตรวจคำตอบของ AI ทุกครั้ง?','อะไรที่คนทำได้ แต่ AI ทำไม่ได้?','ถ้าเพื่อนลอกการบ้าน เพื่อนจะเสียอะไรไปบ้าง?','ของในบ้านชิ้นไหนถ้าหายไปจะลำบากที่สุด เพราะอะไร?','ถ้าน้องนายเป็นครู จะสอนเรื่องอะไร ด้วยวิธีไหน?','ทำไมใบไม้ส่วนใหญ่เป็นสีเขียว? เดาก่อน แล้วค่อยหาคำตอบด้วยกัน','ถ้าฝนตกเป็นน้ำหวาน จะดีหรือไม่ดี เพราะอะไร?','คิดคำถาม 3 ข้อที่อยากถามนักบินอวกาศ','วันนี้ทำอะไรพลาดไหม แล้วได้เรียนรู้อะไรจากมัน?','ถ้าจะสอนบิตให้รู้จัก "ผลไม้" ต้องใช้ตัวอย่างอะไรบ้าง?','ถ้าออกแบบโรงเรียนใหม่ได้ อยากเปลี่ยนอะไร?','ทำไมคนเราต้องนอนหลับ? ลองเดาเหตุผล 2 ข้อ','ถ้าโลกนี้ไม่มีตัวเลข ชีวิตจะเป็นยังไง?','เพื่อนที่ดีเป็นยังไง? ใช้อะไรตัดสิน?','ถ้าประดิษฐ์ของเล่นใหม่ได้ 1 ชิ้น จะเป็นยังไง เล่นยังไง?','ทำไมไม่ควรเชื่อข่าวที่ส่งต่อกันมาทันที?','ถ้ามีเวลาเพิ่มวันละ 1 ชั่วโมง จะเอาไปทำอะไร?','สัตว์ตัวไหนเก่งที่สุด? เก่งเรื่องอะไร แล้วเราวัดยังไง?','ถ้าบิตตอบผิด แล้วไม่มีใครบอก จะเกิดอะไรขึ้น?','ถ้าต้องอธิบายการบวกเลขให้น้องอนุบาลฟัง จะอธิบายยังไง?'];
+const OPS={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>a/b};
+const CHK={'+':(a,b,x)=>`ตรวจด้วยการลบกลับ: ${x} − ${b} = ${a}`,'−':(a,b,x)=>`ตรวจด้วยการบวกกลับ: ${x} + ${b} = ${a}`,'×':(a,b,x)=>`ตรวจด้วยการหารกลับ: ${x} ÷ ${b} = ${a}`,'÷':(a,b,x)=>`ตรวจด้วยการคูณกลับ: ${x} × ${b} = ${a}`};
+const swapD=n=>{const t=String(n);if(t.length<2)return n+1;const u=t.slice(0,-2)+t.slice(-1)+t.slice(-2,-1);return +u===n?n+10:+u};
+function wrongOf(R,x){const w=R.p([x+1,x-1,x+10,x-10,swapD(x),x+2]);return w===x||w<0?x+1:w}
+function mathQ(R,lv){let a,b,op=lv<=2?R.p(['+','−']):lv<=4?R.p(['+','−','×']):lv<=6?R.p(['×','÷','−']):R.p(['×','÷','−','+']);
+  if(op==='+'){a=lv<=2?R.i(11,79):R.i(105,899);b=lv<=2?R.i(11,99-a>11?99-a:20):R.i(25,99)}
+  else if(op==='−'){a=lv<=2?R.i(30,99):R.i(110,999);b=R.i(11,Math.min(a-5,lv<=2?a-5:99))}
+  else if(op==='×'){a=lv<=4?R.i(2,5):lv<=6?R.i(3,12):R.i(12,49);b=lv<=4?R.i(2,10):R.i(3,9)}
+  else{b=lv<=6?R.i(2,9):R.i(3,9);const q=lv<=6?R.i(2,12):R.i(8,25);a=b*q}
+  const x=OPS[op](a,b),ok=R.f()<.35,y=ok?x:(op==='×'&&R.f()<.5?a*(b-1)||x+1:wrongOf(R,x));
+  const f=[x];if(y!==x)f.push(y);for(const v of R.sh([x+1,x-1,x+10,x-10,x+2,x+11,x+20]))if(f.length<3&&v>=0&&!f.includes(v))f.push(v);
+  return{t:'m',q:`${a} ${op} ${b} เท่ากับเท่าไร?`,a:`${a} ${op} ${b} = ${y}`,ok:y===x?1:0,x,f:R.sh(f),why:(y===x?'ถูกต้อง! ':`ผิด คำตอบที่ถูกคือ ${x} `)+CHK[op](a,b,x)}}
+function factQ(R,lv,used){const pool=FACT[lv<=3?0:lv<=7?1:2].concat(lv>=5?FACT[0]:[]).filter(x=>!used.includes(x[0]));const it=R.p(pool);used.push(it[0]);
+  return{t:'f',q:'บิตบอกว่า…',a:it[0],ok:it[1],why:it[2]}}
+const HW=[
+ (R,n)=>{const a=R.i(2,n<2?5:n<3?9:12),p=R.p(n<2?[2,3,5,10]:n<3?[5,6,7,8,12,15]:[12,15,18,25,35]),c=a*p,pay=c<20?20:c<50?50:c<100?100:c<500?500:1000;
+   return{p:`น้องนายซื้อดินสอ ${a} แท่ง แท่งละ ${p} บาท จ่ายเงิน ${pay} บาท ได้เงินทอนเท่าไร?`,o1:'×',o2:'−',a,b:p,c:pay,rev:1,d1:'ค่าดินสอ',d2:'เงินทอน',u:'บาท'}},
+ (R,n)=>{const a=R.i(2,n<2?5:9),b=R.p(n<2?[4,5,6,10]:n<3?[6,8,12,15]:[12,16,24,25]),c=R.i(2,a*b-3);
+   return{p:`มีขนม ${a} กล่อง กล่องละ ${b} ชิ้น แจกเพื่อนไป ${c} ชิ้น เหลือขนมกี่ชิ้น?`,o1:'×',o2:'−',a,b,c,d1:'ขนมทั้งหมด',d2:'เหลือ',u:'ชิ้น'}},
+ (R,n)=>{const a=R.p(n<2?[2,3,5]:n<3?[4,6,8]:[12,15,20]),b=R.i(3,n<2?6:9),c=R.i(3,n<3?9:30);
+   return{p:`น้องนายอ่านหนังสือวันละ ${a} หน้า อ่าน ${b} วัน แล้ววันหยุดอ่านเพิ่มอีก ${c} หน้า อ่านทั้งหมดกี่หน้า?`,o1:'×',o2:'+',a,b,c,d1:'อ่าน '+b+' วัน',d2:'รวมทั้งหมด',u:'หน้า'}},
+ (R,n)=>{const k=R.i(2,n<2?4:6),q=R.i(n<2?3:5,n<2?6:12),e=R.i(1,q-1);
+   return{p:`มีส้ม ${k*q} ผล แบ่งให้เพื่อน ${k} คนเท่าๆ กัน แล้วแต่ละคนกินไป ${e} ผล เหลือคนละกี่ผล?`,o1:'÷',o2:'−',a:k*q,b:k,c:e,d1:'ได้คนละ',d2:'เหลือคนละ',u:'ผล'}}];
+function hwQ(R,lv){for(let i=0;i<30;i++){const q=hwQ1(R,lv);if(!q.s.some(t=>/-\d/.test(t))&&(q.b<0||(new Set(q.f).size===3&&q.c>=0)))return q}return hwQ1(R,lv)}
+function hwQ1(R,lv){const T=R.p(HW)(R,lv<=3?1:lv<=6?2:3);
+  const x=OPS[T.o1](T.a,T.b),y=T.rev?OPS[T.o2](T.c,x):OPS[T.o2](x,T.c);
+  const kind=R.p(['ok','c1','o1','o2','c2','cp']);let x2=x,y2,o1=T.o1,o2=T.o2,ans;
+  if(kind==='c1')x2=wrongOf(R,x);if(kind==='o1'){o1=T.o1==='×'?'+':'−';x2=OPS[o1](T.a,T.b)}
+  if(kind==='o2')o2=T.o2==='+'?'−':'+';
+  const fy=v=>T.rev?OPS[o2](T.c,v):OPS[o2](v,T.c);y2=fy(x2);
+  if(kind==='o2'&&y2<0){o2=T.o2;y2=fy(x2)}
+  if(kind==='c2')y2=wrongOf(R,y);ans=kind==='cp'?swapD(y):y2;
+  const L2=(oo,v,r)=>T.rev?`${T.d2}: ${T.c} ${oo} ${v} = ${r} ${T.u}`:`${T.d2}: ${v} ${oo} ${T.c} = ${r} ${T.u}`;
+  const s=[`${T.d1}: ${T.a} ${o1} ${T.b} = ${x2} ${T.u}`,L2(o2,x2,y2),`ตอบ ${ans} ${T.u}`];
+  const bad=kind==='ok'?-1:kind==='cp'?2:(kind==='c1'||kind==='o1')?0:1;
+  const good=[`${T.d1}: ${T.a} ${T.o1} ${T.b} = ${x} ${T.u}`,L2(T.o2,x,y),`ตอบ ${y} ${T.u}`];
+  const alt=[`${T.d1}: ${T.a} ${T.o1} ${T.b} = ${x+10} ${T.u}`,L2(T.o2,x,y+10),`ตอบ ${y+10} ${T.u}`];
+  let f=bad<0?[]:R.sh([good[bad],s[bad],alt[bad]]);
+  const why=bad<0?'บิตทำถูกทุกขั้น! ตรวจแล้วไม่เจอที่ผิด ก็ตอบได้อย่างมั่นใจว่าถูก':
+    kind==='o1'||kind==='o2'?`ขั้นที่ ${bad+1} ใช้เครื่องหมายผิด ต้องอ่านโจทย์ว่า "เพิ่ม" "หาย" "ทั้งหมด" หรือ "แบ่ง" คำตอบที่ถูกคือ ${y} ${T.u}`:
+    kind==='cp'?`คิดถูกทุกขั้น แต่ตอนเขียนคำตอบเลขสลับ ต้องเทียบคำตอบกับขั้นตอนเสมอ คำตอบที่ถูกคือ ${y} ${T.u}`:`ขั้นที่ ${bad+1} คิดเลขพลาด ลองคิดใหม่อีกวิธีดู คำตอบที่ถูกคือ ${y} ${T.u}`;
+  return{t:'h',p:T.p,s,b:bad,f,c:f.indexOf(good[bad]),why}}
+function makeDay(seed,lv){const R=mk(rng(seed)),used=[];
+  const J=R.sh([mathQ(R,lv),mathQ(R,lv),factQ(R,lv,used),factQ(R,lv,used)]);
+  const day=Math.floor(Date.now()/864e5);
+  return J.concat([hwQ(R,lv),hwQ(R,lv),{t:'t',q:TALK[(seed%997+day)%TALK.length]}])}
+const maxOf=q=>q.t==='m'?(q.ok?1:2):q.t==='f'?1:q.t==='h'?2:1;
+V.daily=()=>{const today=dkey(),done=S.days[today];
+  if(!st.Q){st.prac=!!done;st.Q=makeDay(st.prac?hash(today+Math.random()):hash(today+'|'+S.lv),S.lv);st.i=0;st.sc=0;st.ph=0}
+  const Q=st.Q,mx=Q.reduce((s,q)=>s+maxOf(q),0);
+  if(st.i>=Q.length){const pct=st.sc/mx;let up=0;
+    if(!st.logged&&!st.prac){S.days[today]={sc:st.sc,mx,lv:S.lv};if(pct>=.8&&S.lv<10){S.lv++;up=1}st.up=up}
+    finish('day',pct>=.8?3:pct>=.6?2:1,st.sc,mx,st.prac?'ฝึกเพิ่ม':'ระดับ '+(st.up?S.lv-1:S.lv));
+    return backBtn+stage('yay',st.up?`เย้! เลื่อนเป็น <b>ระดับ ${S.lv} ${LVN[S.lv-1]}</b> แล้ว! โจทย์พรุ่งนี้จะท้าทายขึ้นนะ`:st.prac?'ฝึกเพิ่มเสร็จแล้ว ขยันมาก!':pct>=.8?'เก่งมาก! เป็นปรมาจารย์แล้วจริงๆ':'วันนี้ฝึกครบแล้ว! ได้ 80% ขึ้นไปเมื่อไร จะได้เลื่อนระดับนะ พรุ่งนี้มาลองใหม่')+
+     `<div class="panel end"><h2>${st.prac?'ฝึกเพิ่มเสร็จแล้ว':'ภารกิจวันนี้สำเร็จ!'}</h2>${stars(pct>=.8?3:pct>=.6?2:1)}<p>ได้ ${st.sc} จาก ${mx} คะแนน (${Math.round(pct*100)}%) · ต่อเนื่อง ${streak()} วัน</p><div class="row" style="justify-content:center"><button class="go" data-a="prac">ฝึกเพิ่ม (ไม่นับเลื่อนระดับ)</button><button class="pk" data-a="go" data-v="home">กลับแผนที่</button></div></div>`}
+  const q=Q[st.i];let h=backBtn+bar(st.i,Q.length)+`<div class="pill" style="display:inline-block;margin-bottom:8px">${st.prac?'ฝึกเพิ่ม':'ภารกิจวันนี้'} · ระดับ ${S.lv} ${LVN[S.lv-1]} · ข้อ ${st.i+1}/${Q.length}</div>`;
+  if(q.t==='m'||q.t==='f'){h+=stage(st.ph===2&&!st.jok?'hmm':'ok',`<span class="muted">${q.q}</span><br><b>${q.a}</b>`)+'<div class="panel">';
+    if(st.ph===0)h+='<h2>บิตพูดถูกหรือผิด?</h2><div class="big"><button class="mt" data-a="dj" data-v="1">ถูก</button><button class="pk" data-a="dj" data-v="0">ผิด</button></div>';
+    else if(st.ph===1)h+=`<div class="note ${st.jok?'ok':'no'}">${st.jok?'ใช่แล้ว บิตตอบผิด!':'บิตตอบผิดนะ'}</div><h2 style="margin-top:12px">คำตอบที่ถูกคือข้อไหน? ลองคิดเองก่อน</h2><div class="opts">`+q.f.map(v=>`<button class="opt" data-a="dfx" data-v="${v}">${v}</button>`).join('')+'</div>';
+    else h+=`<div class="note ${st.jok?'ok':'no'}">${st.jok?'ถูกต้อง!':'ยังไม่ใช่'} ${q.why}</div><div class="row"><button class="go" data-a="dn">ข้อต่อไป →</button><span class="muted">คะแนน ${st.sc}</span></div>`}
+  else if(q.t==='h'){h+=stage(st.ph===2?'yay':'hmm',`โจทย์: <b>${q.p}</b><br><span class="muted">บิตทำการบ้านให้ ช่วยตรวจทีละขั้น</span>`)+'<div class="panel"><h2>'+(st.ph===0?'แตะขั้นที่ผิด (หรือบอกว่าถูกหมด)':st.ph===1?'ขั้นนี้ที่ถูกควรเป็นแบบไหน?':'เฉลย')+'</h2><div class="steps">'+
+    q.s.map((x,k)=>`<button class="step ${st.ph>0&&k===q.b?'bad':''}" data-a="dsp" data-v="${k}" ${st.ph?'disabled':''}><i>${k+1}</i>${x}</button>`).join('')+'</div>';
+    if(st.ph===0)h+='<div class="row"><button class="mt" data-a="dsp" data-v="-1">ถูกทุกขั้นแล้ว</button></div>';
+    if(st.ph===1)h+=`<div class="note ${st.sok?'ok':'no'}">${st.sok?'เจอแล้ว!':'ยังไม่ใช่'} ขั้นที่ผิดคือขั้นที่ ${q.b+1}</div><div class="opts">`+q.f.map((o,k)=>`<button class="opt" data-a="dhf" data-v="${k}">${o}</button>`).join('')+'</div>';
+    if(st.ph===2)h+=`<div class="note ${st.sok?'ok':'no'}">${q.why}</div><div class="row"><button class="go" data-a="dn">ข้อต่อไป →</button><span class="muted">คะแนน ${st.sc}</span></div>`}
+  else{h+=stage('ok','ข้อสุดท้าย <b>คำถามคิดลึก</b> ไม่มีคำตอบถูกผิด ลองคุยกับพ่อแม่นะ')+`<div class="panel"><h2>${q.q}</h2><p class="muted">ตอบด้วยคำพูดของตัวเอง แล้วบอกเหตุผลด้วยว่า "เพราะ..." พ่อแม่ลองถามต่ออีก 1 คำถาม</p><div class="row"><button class="go" data-a="dt">คุยกันแล้ว ✓</button></div></div>`;return h}
+  return h+'</div>'};
+
+/* ---------- สถิติ ---------- */
+const NM={day:'ภารกิจประจำวัน',l1:'นักสืบจับผิด AI',l2:'ครูฝึกหุ่นยนต์',l3:'ยอดนักตั้งคำถาม',l4:'ตรวจการบ้านทีละขั้น',my:'เกมที่น้องนายสร้าง'};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})};
+const res=e=>e.mx?e.sc+' / '+e.mx+' คะแนน':e.x;
+V.stats=()=>{const L=S.log,tot=S.l1+S.l2+S.l3+S.l4;
+  const days=new Set(L.map(e=>new Date(e.t).toDateString())).size;
+  let h=backBtn+stage(tot>=8?'yay':'ok',L.length?`น้องนายเล่นไปแล้ว <b>${L.length}</b> รอบ ใน <b>${days}</b> วัน เก่งขึ้นทุกวันเลย!`:'ยังไม่มีสถิติ ลองเล่นด่านแรกก่อนนะ แล้วกลับมาดูความเก่งที่นี่')+'<div class="panel"><h2>สถิติของน้องนาย</h2>';
+  h+=`<div class="kp"><div><b>${tot}</b><span>ดาวทั้งหมด / 12</span></div><div><b>${passed()}</b><span>ด่านที่ผ่าน (2 ดาว+) / 4</span></div><div><b>${L.length}</b><span>รอบที่เล่น</span></div><div><b>${S.my.length}</b><span>เกมที่สร้าง</span></div><div><b>${S.lv}</b><span>ระดับนักคิด: ${LVN[S.lv-1]}</span></div><div><b>${streak()}</b><span>วันต่อเนื่อง</span></div><div><b>${Object.keys(S.days).length}</b><span>วันที่ทำภารกิจ</span></div><div><b>${(()=>{const v=Object.values(S.days);return v.length?Math.round(v.reduce((a,d)=>a+d.sc/d.mx,0)/v.length*100)+'%':'–'})()}</b><span>คะแนนเฉลี่ยภารกิจ</span></div></div>`;
+  h+='<h4>แต่ละด่าน</h4><div class="lv">'+LV.map(l=>{const E=L.filter(e=>e.k===l.k),last=E[E.length-1];
+    return`<div class="lr"><div class="lt"><b>${l.t}</b>${stars(S[l.k])}</div><div class="bar2"><i style="width:${S[l.k]/3*100}%;background:${l.c}"></i></div><span class="muted">เล่น ${E.length} ครั้ง${last?' · ล่าสุด '+esc(res(last))+' · '+when(last.t):''}</span></div>`}).join('')+'</div>';
+  h+='<h4>ประวัติการเล่นล่าสุด</h4>'+(L.length?'<ul class="hist">'+L.slice(-12).reverse().map(e=>`<li><span>${when(e.t)}</span><b>${e.k==='my'?esc(e.x):NM[e.k]}</b><span>${e.k==='my'?esc(e.sc+' / '+e.mx+' ข้อ'):esc(res(e))+' · '+'★'.repeat(e.n)}</span></li>`).join('')+'</ul>':'<p class="muted">ยังไม่มี</p>');
+  h+=`<h4>เริ่มใหม่</h4><p class="muted" style="margin:0">ล้างดาว ระดับนักคิด และสถิติทั้งหมดในเครื่องนี้ เกมที่น้องนายสร้างจะยังอยู่</p>`;
+  h+=st.rs?`<div class="note no"><b>แน่ใจไหม?</b> ดาวและประวัติการเล่นจะหายทั้งหมด กู้คืนไม่ได้<div class="row"><button class="pk" data-a="rsy">ใช่ ล้างเลย</button><button class="ghost" data-a="rsn">ยกเลิก</button></div></div>`:'<div class="row"><button class="ghost" data-a="reset">รีเซตคะแนน</button></div>';
+  if(st.flash)h+=`<div class="note ok">${st.flash}</div>`;
+  return h+'</div>'};
+
+/* ---------- ปุ่มทั้งหมด ---------- */
+const A={
+ go:v=>{if(v==='home')pOK=0;if(v==='parent'&&!pOK)return go('gate',{next:'parent'});go(v)},
+ j:v=>{const d=L1[st.i];st.jok=(+v===d.ok);if(st.jok)st.sc++;st.ph='h';render()},
+ h:v=>{const d=L1[st.i];st.hp=+v;if(+v===d.b)st.sc++;st.ph='e';render()},
+ n1:()=>{st.i++;st.ph='j';render();window.scrollTo(0,0)},
+ run:()=>{st.ran=1;st.runs++;if(st.ph==='a'){st.ph='b'}render()},
+ dg:v=>{st.diag=+v;render()},
+ fix:()=>{st.ph='c';st.ran=0;render()},
+ lab:v=>{const[k,l]=v.split(':');st.lab[k]=st.lab[k]===+l?null:+l;st.ran=0;render()},
+ ask:k=>{const sec=AN[st.sec];st.asked.push(k);const t=Q.find(q=>q[0]===k)[1];
+   if(k==='ani'){st.log.push(`"${t}" ใช่! ...แต่ทุกตัวเป็นสัตว์หมดเลย คำถามนี้ <b>ตัดออกไม่ได้สักตัว</b>`);render();return}
+   const ans=sec.a[k];let c=0;AN.forEach((x,i)=>{if(!st.out.includes(i)&&x.a[k]!==ans){st.out.push(i);c++}});
+   st.log.push(`"${t}" คำตอบคือ <b>${ans?'ใช่':'ไม่ใช่'}</b> · ตัดออกไป <b>${c}</b> ตัว`);render()},
+ ga:v=>{const i=+v;st.asked.push('g'+i);if(i===st.sec){AN.forEach((x,j)=>{if(j!==i&&!st.out.includes(j))st.out.push(j)})}else{st.out.push(i);st.log.push(`ไม่ใช่${AN[i].n}จ้า ตัดออกไป 1 ตัว (นับเป็น 1 คำถามนะ)`)}render()},
+ sp:v=>{const d=L4[st.i];st.pk=+v;st.sok=(+v===d.b);if(st.sok)st.sc+=d.b<0?2:1;st.ph=d.b<0?'e':'f';render()},
+ fx:v=>{const d=L4[st.i];st.fok=(+v===fixOk(d));if(st.fok)st.sc++;st.ph='e';render()},
+ n4:()=>{st.i++;st.ph='s';st.pk=null;render();window.scrollTo(0,0)},
+ dj:v=>{const q=st.Q[st.i];st.jok=(+v===q.ok);if(st.jok)st.sc++;st.ph=(!q.ok&&q.t==='m')?1:2;if(st.ph===1&&!st.jok)st.jok=0;render()},
+ dfx:v=>{const q=st.Q[st.i];st.jok=(+v===q.x);if(st.jok)st.sc++;st.ph=2;render()},
+ dsp:v=>{const q=st.Q[st.i];st.sok=(+v===q.b);if(st.sok)st.sc+=q.b<0?2:1;st.ph=q.b<0?2:1;render()},
+ dhf:v=>{const q=st.Q[st.i];if(+v===q.c)st.sc++;else st.sok=false;st.ph=2;render()},
+ dn:()=>{st.i++;st.ph=0;render();window.scrollTo(0,0)},
+ dt:()=>{st.sc++;st.i++;render();window.scrollTo(0,0)},
+ prac:()=>go('daily'),
+ reset:()=>{if(!pOK)return go('gate',{next:'stats'});st.rs=1;st.flash='';render()},rsn:()=>{st.rs=0;render()},
+ rsy:()=>{S.l1=S.l2=S.l3=S.l4=0;S.log=[];S.days={};S.lv=1;save();go(view,{flash:'ล้างคะแนนเรียบร้อย เริ่มใหม่ได้เลย!'})},
+ pset:()=>{const a=$('#p1').value.trim(),b=$('#p2').value.trim();if(!/^\d{4,6}$/.test(a)){st.pe='ใช้ตัวเลข 4–6 หลัก';return render()}if(a!==b){st.pe='รหัส 2 ช่องไม่ตรงกัน';return render()}S.pin=ph(a);save();pOK=1;go(st.next||'parent')},
+ pin:()=>{if(ph($('#p1').value.trim())===S.pin){pOK=1;go(st.next||'parent')}else{st.pe='รหัสไม่ถูกต้อง';render()}},
+ pfg:()=>{st.forgot=1;st.pe='';st.fq=[Math.floor(Math.random()*60)+37,Math.floor(Math.random()*60)+37];render()},
+ pfc:()=>{st.forgot=0;st.pe='';render()},
+ pfa:()=>{if(+$('#fa').value===st.fq[0]*st.fq[1]){delete S.pin;save();st.forgot=0;st.pe='ตั้งรหัสใหม่ได้เลย'}else st.pe='ยังไม่ถูก ลองใหม่';render()},
+ chpin:()=>{delete S.pin;save();go('gate',{next:'parent',pe:'ตั้งรหัสใหม่ได้เลย'})},
+ unl:()=>{S.unlock=S.unlock?0:1;save();render()},
+ newg:()=>go('edit',{d:{title:'',em:'🦄',col:CL[0],qs:[blankQ(),blankQ(),blankQ()]}}),
+ edg:v=>{const i=+v;go('edit',{ei:i,d:JSON.parse(JSON.stringify(S.my[i]))})},
+ em:v=>{st.d.em=v;render()},col:v=>{st.d.col=v;render()},
+ ok:v=>{const[i,j]=v.split(':').map(Number);st.d.qs[i].ok=j;render()},
+ addq:()=>{if(st.d.qs.length<30)st.d.qs.push(blankQ());render()},
+ delq:v=>{st.d.qs.splice(+v,1);render()},
+ chk:()=>{st.rv=review(st.d);render()},
+ saveg:()=>{st.rv=review(st.d);if(st.rv.e.length){render();return}
+   const g=JSON.parse(JSON.stringify(st.d));if(st.ei!=null)S.my[st.ei]=g;else S.my.push(g);save();go('studio',{flash:'บันทึกเกม "'+esc(g.title)+'" แล้ว! ลองให้พ่อแม่เล่นดูสิ'})},
+ delg:v=>{const i=+v;if(st.del!==i){st.del=i;render();return}S.my.splice(i,1);save();st.del=null;st.code=null;render()},
+ code:v=>{st.code=+v;st.cp='';render()},
+ cpy:()=>{const t=$('#cd');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{st.cp='คัดลอกแล้ว!';render()}).catch(()=>{st.cp='กดค้างที่รหัสแล้วเลือกคัดลอก';render()})},
+ imp:()=>{try{const g=dec($('#imp').value);S.my.push(g);save();st.ie='';st.flash='เพิ่มเกม "'+esc(g.title)+'" แล้ว!'}catch(e){st.ie='รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง'}render()},
+ play:v=>go('play',{g:+v,i:0,sc:0,pk:null}),
+ pc:v=>{const q=S.my[st.g].qs[st.i];st.pk=+v;if(+v===q.ok)st.sc++;render()},
+ pn:()=>{st.i++;st.pk=null;render();window.scrollTo(0,0)}};
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||view!=='gate')return;const b=document.querySelector('.panel .go');if(b)b.click()});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!st.d)return;const p=f.split('.');
+  if(p[0]==='title')st.d.title=e.target.value;else{const q=st.d.qs[+p[1]];if(p[2]==='c')q.c[+p[3]]=e.target.value;else q[p[2]]=e.target.value}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v)});
+render();
+}
+</script>
+</body>
+</html>
