@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ห้องทดลองน้องบิต กับน้องนาย</title>
 <meta name="claude:search" content="เกมภาษาไทยสำหรับเด็กประถมต้น ฝึกคิดในยุค AI กับหุ่นยนต์น้องบิต โดยเรียกผู้เล่นว่าน้องนาย มี 4 ด่าน: จับผิดคำตอบ AI, สอนหุ่นยนต์แยกแอปเปิลจากตัวอย่างและเห็นว่าข้อมูลไม่หลากหลายทำให้ผิด, ตั้งคำถามทายสัตว์ให้น้อยข้อที่สุด และตรวจขั้นตอนการบ้านที่ AI ทำ มีภารกิจรายวันโจทย์ไม่ซ้ำและระดับนักคิด 10 ระดับ หน้าสถิติและรีเซตคะแนน เมื่อผ่านครบจะปลดล็อกสตูดิโอให้เด็กออกแบบเกมคำถามของตัวเอง พร้อมมุมพ่อแม่ เป็นเกมการศึกษาสีสดใส เล่นบนมือถือและแท็บเล็ต">
@@ -473,7 +474,7 @@ V.stats=()=>{const L=S.log,tot=S.l1+S.l2+S.l3+S.l4;
 
 
 /* ---------- เสียง ---------- */
-const hasTTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';const canSay=()=>hasTTS||!!ttsC;
+const hasTTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';const canSay=()=>true;
 let AC=null,musT=0,beat=0;
 const sndOn=()=>S.snd!==0,musOn=()=>S.mus!==0;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
@@ -505,11 +506,30 @@ function devSay(t){if(!hasTTS)return;try{const parts=t.split(/ \. |\s{2,}/).filt
     if(useV&&mv){try{u.voice=mv}catch(e){};if(i===0){let ok=0;u.onstart=()=>{ok=1};const fb=()=>{if(ok)return;ok=1;if(mv===thV)thV=null;speechSynthesis.cancel();setTimeout(()=>run(false),60)};u.onerror=fb;setTimeout(()=>{if(!speechSynthesis.speaking)fb()},1800)}}
     speechSynthesis.speak(u)});
   if(busy){speechSynthesis.cancel();setTimeout(()=>run(true),80)}else run(true)}catch(e){}}
-function say(t){t=norm(t);if(ttsC&&S.eng!=='device'){const o={language:'th',rate:Math.min(1.5,Math.max(.7,pre()[2]))};if(CV[S.cv])o.voice=S.cv;ttsC.speak(t,o).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)});return}devSay(t)}
-const stopSay=()=>{try{if(ttsC)ttsC.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()};
+function claSay(t){const o={language:'th',rate:Math.min(1.5,Math.max(.7,pre()[2]))};if(CV[S.cv])o.voice=S.cv;ttsC.speak(t,o).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)})}
+function say(t){t=norm(t);const e=eng(),alt=()=>{if(ttsC&&e!=='device')claSay(t);else devSay(t)};
+  if(e==='gt'&&!gtBad&&navigator.onLine!==false){if(hasTTS)speechSynthesis.cancel();gtSay(t,alt);return}gtStop();
+  if(e==='claude'||(e==='gt'&&ttsC))claSay(t);else devSay(t)}
+/* เสียงไทยชัด: Google Translate TTS แบบเดียวกับเกม CyberGuard (ไม่ใช้คีย์ ต้องต่อเน็ต) */
+let gtA=null,gtBad=0,gtQ=[],gtTok=0;
+const GTP={n:[1,1],r:[1.18,0],d:[.84,0],s:[.8,1],f:[1.3,1]};
+function gtAud(){if(!gtA){gtA=new Audio();gtA.preload='auto';gtA.setAttribute('playsinline','')}return gtA}
+function gtChunks(t){const out=[];t.split(/ \. /).forEach(p=>{p=p.trim();while(p.length>180){let i=p.lastIndexOf(' ',180);if(i<40)i=180;out.push(p.slice(0,i).trim());p=p.slice(i).trim()}if(p)out.push(p)});return out}
+function gtSay(t,fb){const a=gtAud(),q=gtChunks(t),tok=++gtTok,[r,keep]=GTP[S.vp]||GTP.n;let i=0;if(!q.length)return;
+  const fail=()=>{if(tok!==gtTok)return;if(i===0){gtBad=1;fb()}};
+  const next=()=>{if(tok!==gtTok||i>=q.length)return;
+    a.src='https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q='+encodeURIComponent(q[i]);
+    try{a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=!!keep}catch(e){}
+    a.playbackRate=r;a.defaultPlaybackRate=r;
+    a.onended=()=>{i++;next()};a.onerror=fail;
+    const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='NotAllowedError'){if(i===0)fb()}else fail()})};
+  next()}
+const gtStop=()=>{gtTok++;if(gtA)try{gtA.pause()}catch(e){}};
+const eng=()=>S.eng==='device'?'device':S.eng==='claude'&&ttsC?'claude':'gt';
+const stopSay=()=>{gtStop();try{if(ttsC)ttsC.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()};
 (async()=>{try{if(window.claude&&claude.use)ttsC=await claude.use('tts')}catch(e){}if(ttsC&&!document.querySelector('.spk'))render()})();
 function sndUI(){const a=document.getElementById('bs'),b=document.getElementById('bm');if(a){a.textContent=sndOn()?'🔊':'🔇';a.classList.toggle('off',!sndOn())}if(b)b.classList.toggle('off',!musOn())}
-let unlocked=0;document.addEventListener('pointerdown',e=>{if(unlocked)return;unlocked=1;ac();musSync();if(view==='home'&&sndOn()&&!e.target.closest('[data-a]')){const b=document.querySelector('.bub');if(b)say(b.innerText.replace('🔊','').trim())}},{capture:true});
+let unlocked=0;document.addEventListener('pointerdown',e=>{if(unlocked)return;unlocked=1;ac();try{const a=gtAud();if(!a.src){a.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';a.play().catch(()=>{})}}catch(x){}musSync();if(view==='home'&&sndOn()&&!e.target.closest('[data-a]')){const b=document.querySelector('.bub');if(b)say(b.innerText.replace('🔊','').trim())}},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()});
 const ANS={j:1,h:1,dj:1,dfx:1,dsp:1,dhf:1,sp:1,fx:1,pc:1};
 
@@ -518,9 +538,10 @@ const ANS={j:1,h:1,dj:1,dfx:1,dsp:1,dhf:1,sp:1,fx:1,pc:1};
 const SAMPLE='สวัสดี น้องนาย เราชื่อน้องบิต เสียงแบบนี้ชอบไหม';
 V.voice=()=>{const tv=thVoices();let h=backBtn+stage('yay','เลือกเสียงของเราได้เลย! กด <b>ลองฟัง</b> แล้วเลือกแบบที่ชอบที่สุด')+'<div class="panel"><h2>เสียงของบิต</h2>';
   h+='<h4>แบบเสียง</h4><div class="opts">'+Object.entries(PRE).map(([k,[n]])=>`<button class="opt ${(S.vp||'n')===k?'good':''}" data-a="vp" data-v="${k}">${n}</button>`).join('')+'</div>';
-  if(ttsC){h+='<h4>ใช้เสียงจาก</h4><div class="opts"><button class="opt '+(S.eng!=='device'?'good':'')+'" data-a="eng" data-v="claude">เสียงของ Claude</button><button class="opt '+(S.eng==='device'?'good':'')+'" data-a="eng" data-v="device">เสียงในเครื่องนี้</button></div>';
-    if(S.eng!=='device')h+='<h4>เสียง Claude</h4><div class="opts"><button class="opt '+(!CV[S.cv]?'good':'')+'" data-a="cv" data-v="">อัตโนมัติ</button>'+Object.entries(CV).map(([k,n])=>`<button class="opt ${S.cv===k?'good':''}" data-a="cv" data-v="${k}">${n}</button>`).join('')+'</div><p class="muted">เสียง Claude ปรับความแหลมไม่ได้ ใช้ได้แค่ความเร็ว</p>'}
-  if(!ttsC||S.eng==='device'){h+='<h4>เสียงไทยในเครื่องนี้</h4>';
+  const E=eng();h+='<h4>ใช้เสียงจาก</h4><div class="opts"><button class="opt '+(E==='gt'?'good':'')+'" data-a="eng" data-v="gt">เสียงไทยชัด (แนะนำ)</button>'+(ttsC?'<button class="opt '+(E==='claude'?'good':'')+'" data-a="eng" data-v="claude">เสียงของ Claude</button>':'')+'<button class="opt '+(E==='device'?'good':'')+'" data-a="eng" data-v="device">เสียงในเครื่องนี้</button></div>';
+  if(E==='gt')h+='<p class="muted">เสียงไทยชัดแบบเดียวกับเกมตำรวจไซเบอร์ ต้องต่ออินเทอร์เน็ต ถ้าเน็ตหลุดจะสลับไปใช้เสียงในเครื่องให้เอง</p>'+(gtBad?'<p class="muted">ตอนนี้เสียงไทยชัดเล่นไม่ได้ เลยใช้เสียงสำรองอยู่ ลองเปิดหน้าใหม่อีกครั้ง</p>':'');
+  if(E==='claude')h+='<h4>เสียง Claude</h4><div class="opts"><button class="opt '+(!CV[S.cv]?'good':'')+'" data-a="cv" data-v="">อัตโนมัติ</button>'+Object.entries(CV).map(([k,n])=>`<button class="opt ${S.cv===k?'good':''}" data-a="cv" data-v="${k}">${n}</button>`).join('')+'</div><p class="muted">เสียง Claude ปรับความแหลมไม่ได้ ใช้ได้แค่ความเร็ว</p>';
+  if(E==='device'){h+='<h4>เสียงไทยในเครื่องนี้</h4>';
     h+=tv.length?'<div class="opts"><button class="opt '+(!S.vname?'good':'')+'" data-a="vn" data-v="">อัตโนมัติ (เลือกให้)</button>'+tv.map(v=>`<button class="opt ${S.vname===v.name?'good':''}" data-a="vn" data-v="${esc(v.name)}">${esc(v.name)}</button>`).join('')+'</div>':'<p class="muted">ไม่พบเสียงภาษาไทยในเครื่องนี้ หรือกำลังโหลด</p>';
     h+='<p class="muted">อยากได้เสียงเพิ่ม: iPhone ไปที่ การตั้งค่า → การช่วยการเข้าถึง → เนื้อหาที่พูด → เสียง → ไทย แล้วดาวน์โหลดเสียงเพิ่ม · Android ติดตั้ง Speech Services by Google แล้วโหลดเสียงไทย</p>'}
   h+=`<div class="row"><button class="go" data-a="vtry">🔊 ลองฟัง</button></div>`;
@@ -530,7 +551,7 @@ V.voice=()=>{const tv=thVoices();let h=backBtn+stage('yay','เลือกเ�
 const A={
  snd:()=>{S.snd=sndOn()?0:1;save();sndUI();if(!sndOn())stopSay()},
  mus:()=>{S.mus=musOn()?0:1;save();sndUI();ac();musSync()},
- vp:v=>{S.vp=v;save();render();say(SAMPLE)},eng:v=>{S.eng=v;save();render();say(SAMPLE)},cv:v=>{S.cv=v;save();render();say(SAMPLE)},vn:v=>{S.vname=v;save();render();say(SAMPLE)},vtry:()=>say(SAMPLE),
+ vp:v=>{S.vp=v;save();render();say(SAMPLE)},eng:v=>{S.eng=v;gtBad=0;save();render();say(SAMPLE)},cv:v=>{S.cv=v;save();render();say(SAMPLE)},vn:v=>{S.vname=v;save();render();say(SAMPLE)},vtry:()=>say(SAMPLE),
  say:()=>{const b=document.querySelector('.bub');if(b)say(b.innerText.replace('🔊','').trim())},
  go:v=>{if(v==='home')pOK=0;if(v==='parent'&&!pOK)return go('gate',{next:'parent'});go(v)},
  j:v=>{const d=L1[st.i];st.jok=(+v===d.ok);if(st.jok)st.sc++;st.ph='h';render()},
