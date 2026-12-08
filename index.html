@@ -164,7 +164,7 @@ function bot(m){
   <rect x="30" y="102" width="60" height="40" rx="16" fill="#fff"/><rect x="30" y="128" width="60" height="14" rx="7" fill="#dfe6fb"/>
   <circle cx="60" cy="118" r="8" fill="#20c997"/></svg>`;
 }
-const stage=(m,t)=>`<div class="stage">${bot(m)}<div class="bub">${hasTTS?'<button class="spk" data-a="say" aria-label="ฟังบิตอ่าน">🔊</button>':''}${t}</div></div>`;
+const stage=(m,t)=>`<div class="stage">${bot(m)}<div class="bub">${canSay()?'<button class="spk" data-a="say" aria-label="ฟังบิตอ่าน">🔊</button>':''}${t}</div></div>`;
 const bar=(i,n)=>`<div class="prog"><i style="width:${Math.round(i/n*100)}%"></i></div>`;
 let view='home',st={};
 function go(v,o){view=v;st=o||{};render();window.scrollTo(0,0)}
@@ -473,7 +473,7 @@ V.stats=()=>{const L=S.log,tot=S.l1+S.l2+S.l3+S.l4;
 
 
 /* ---------- เสียง ---------- */
-const hasTTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+const hasTTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';const canSay=()=>hasTTS||!!ttsC;
 let AC=null,musT=0,beat=0;
 const sndOn=()=>S.snd!==0,musOn=()=>S.mus!==0;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
@@ -488,16 +488,26 @@ const sfx=k=>{if(sndOn())try{SFX[k]()}catch(e){}};
 const MEL=[523,587,659,784,880,784,659,587,523,659,784,659,587,523,587,392];
 function musTick(){if(!musOn()||!AC||document.hidden)return;const f=MEL[beat%MEL.length];tone(f,0,.5,'sine',.035);if(beat%4===0)tone(f/2,0,.9,'triangle',.03);beat++}
 function musSync(){clearInterval(musT);if(musOn()&&AC)musT=setInterval(musTick,420)}
-function say(t){if(!hasTTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.95;u.pitch=1.15;
-  const v=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+let ttsC=null,thV=null;
+const norm=t=>t.replace(/×/g,' คูณ ').replace(/÷/g,' หาร ').replace(/−/g,' ลบ ').replace(/(\d)\s*-\s*(\d)/g,'$1 ลบ $2').replace(/\+/g,' บวก ').replace(/=/g,' เท่ากับ ')
+  .replace(/(\d)\s*\/\s*(\d)/g,'$1 จาก $2').replace(/%/g,' เปอร์เซ็นต์').replace(/[…"“”→←✓✗★·()]/g,' ').replace(/[?!]/g,' ').replace(/\n+/g,' . ').replace(/\s+/g,' ').trim();
+function pickV(){if(!hasTTS)return;const V=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));if(!V.length)return;
+  const sc=v=>(/premium|enhanced|natural|neural|online/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0)+(/narisa|kanya|premwadee|achara|niwat/i.test(v.name)?1:0);
+  thV=V.sort((a,b)=>sc(b)-sc(a))[0]}
+if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}}
+function devSay(t){if(!hasTTS)return;try{speechSynthesis.cancel();
+  t.split(/ \. |\s{2,}/).filter(Boolean).forEach(part=>{const u=new SpeechSynthesisUtterance(part);u.lang='th-TH';u.rate=1;u.pitch=1;if(thV)u.voice=thV;speechSynthesis.speak(u)})}catch(e){}}
+function say(t){t=norm(t);if(ttsC){ttsC.speak(t,{language:'th',rate:1}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)});return}devSay(t)}
+const stopSay=()=>{try{if(ttsC)ttsC.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()};
+(async()=>{try{if(window.claude&&claude.use)ttsC=await claude.use('tts')}catch(e){}if(ttsC&&!document.querySelector('.spk'))render()})();
 function sndUI(){const a=document.getElementById('bs'),b=document.getElementById('bm');if(a){a.textContent=sndOn()?'🔊':'🔇';a.classList.toggle('off',!sndOn())}if(b)b.classList.toggle('off',!musOn())}
 let unlocked=0;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=1;ac();musSync()},{capture:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&hasTTS)speechSynthesis.cancel()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()});
 const ANS={j:1,h:1,dj:1,dfx:1,dsp:1,dhf:1,sp:1,fx:1,pc:1};
 
 /* ---------- ปุ่มทั้งหมด ---------- */
 const A={
- snd:()=>{S.snd=sndOn()?0:1;save();sndUI();if(!sndOn()&&hasTTS)speechSynthesis.cancel()},
+ snd:()=>{S.snd=sndOn()?0:1;save();sndUI();if(!sndOn())stopSay()},
  mus:()=>{S.mus=musOn()?0:1;save();sndUI();ac();musSync()},
  say:()=>{const b=document.querySelector('.bub');if(b)say(b.innerText.replace('🔊','').trim())},
  go:v=>{if(v==='home')pOK=0;if(v==='parent'&&!pOK)return go('gate',{next:'parent'});go(v)},
@@ -552,7 +562,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||view!=='gate')return
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!st.d)return;const p=f.split('.');
   if(p[0]==='title')st.d.title=e.target.value;else{const q=st.d.qs[+p[1]];if(p[2]==='c')q.c[+p[3]]=e.target.value;else q[p[2]]=e.target.value}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,sc=st.sc;
-  if(hasTTS&&a!=='say')speechSynthesis.cancel();
+  if(a!=='say')stopSay();
   A[a](v);
   if(ANS[a])sfx(st.sc>sc?'good':'bad');
   else if(a==='dg')sfx(+v===1?'good':'bad');
