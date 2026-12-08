@@ -187,7 +187,7 @@ V.home=()=>stage('yay','สวัสดี <b>น้องนาย</b>! เร�
  (open4()?`<div class="map" style="margin-top:14px"><button class="st" data-a="go" data-v="studio" style="grid-column:1/-1"><span class="n" style="background:#ffd23f;color:#3a2a00">5</span><h3>สตูดิโอสร้างเกมของน้องนาย</h3><span class="muted">ปลดล็อกแล้ว! ออกแบบเกมของตัวเอง ให้พ่อแม่และเพื่อนเล่น</span></button></div>`
   :`<div class="st lock" style="margin-top:14px"><span class="n" style="background:rgba(255,255,255,.25)">5</span><h3>สตูดิโอสร้างเกม (ยังล็อกอยู่)</h3><span class="muted">ได้อย่างน้อย 2 ดาว ครบทั้ง 4 ด่าน เพื่อปลดล็อก · ผ่านแล้ว ${passed()} / 4 ด่าน</span></div>`)+
  (S.my.length?'<h4>เกมที่น้องนายสร้าง</h4><div class="map">'+S.my.map((g,i)=>`<button class="st" data-a="play" data-v="${i}"><span class="n" style="background:${esc(g.col)}">${esc(g.em)}</span><h3>${esc(g.title)}</h3><span class="muted">${g.qs.length} คำถาม · กดเพื่อเล่น</span></button>`).join('')+'</div>':'')+
- '<div class="big"><button class="parent" style="margin-top:16px" data-a="go" data-v="stats">สถิติของน้องนาย</button><button class="parent" style="margin-top:16px" data-a="go" data-v="parent">มุมพ่อแม่</button></div>';
+ '<div class="big" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><button class="parent" style="margin-top:16px" data-a="go" data-v="voice">เลือกเสียงของบิต</button><button class="parent" style="margin-top:16px" data-a="go" data-v="stats">สถิติของน้องนาย</button><button class="parent" style="margin-top:16px" data-a="go" data-v="parent">มุมพ่อแม่</button></div>';
 
 /* ---------- ด่าน 1 จับผิด AI ---------- */
 const L1=[
@@ -489,18 +489,23 @@ const MEL=[523,587,659,784,880,784,659,587,523,659,784,659,587,523,587,392];
 function musTick(){if(!musOn()||!AC||document.hidden)return;const f=MEL[beat%MEL.length];tone(f,0,.5,'sine',.035);if(beat%4===0)tone(f/2,0,.9,'triangle',.03);beat++}
 function musSync(){clearInterval(musT);if(musOn()&&AC)musT=setInterval(musTick,420)}
 let ttsC=null,thV=null;
+const PRE={n:['ปกติ',1,1],r:['หุ่นยนต์น่ารัก (เสียงแหลม)',1.6,1.05],d:['เสียงทุ้ม',.6,.92],s:['ช้าๆ ชัดๆ',1,.8],f:['เร็วปรื๋อ',1.2,1.3]};
+const pre=()=>PRE[S.vp]||PRE.n;
+const CV={buttery:'นุ่มนวล',airy:'ใสๆ',glassy:'สดใส',rounded:'อบอุ่น'};
+const thVoices=()=>hasTTS?speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)):[];
+const myV=()=>{if(S.vname){const v=thVoices().find(v=>v.name===S.vname);if(v)return v}return thV};
 const norm=t=>t.replace(/×/g,' คูณ ').replace(/÷/g,' หาร ').replace(/−/g,' ลบ ').replace(/(\d)\s*-\s*(\d)/g,'$1 ลบ $2').replace(/\+/g,' บวก ').replace(/=/g,' เท่ากับ ')
   .replace(/(\d)\s*\/\s*(\d)/g,'$1 จาก $2').replace(/%/g,' เปอร์เซ็นต์').replace(/[…"“”→←✓✗★·()]/g,' ').replace(/[?!]/g,' ').replace(/\n+/g,' . ').replace(/\s+/g,' ').trim();
 function pickV(){if(!hasTTS)return;const V=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));if(!V.length)return;
   const sc=v=>(/premium|enhanced|natural|neural|online/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0)+(/narisa|kanya|premwadee|achara|niwat/i.test(v.name)?1:0);
   thV=V.sort((a,b)=>sc(b)-sc(a))[0]}
-if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}}
+if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',()=>{pickV();if(view==='voice')render()})}catch(e){}}
 function devSay(t){if(!hasTTS)return;try{const parts=t.split(/ \. |\s{2,}/).filter(Boolean),busy=speechSynthesis.speaking||speechSynthesis.pending;
-  const run=useV=>parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part);u.lang='th-TH';u.rate=1;u.pitch=1;
-    if(useV&&thV){u.voice=thV;if(i===0){let ok=0;u.onstart=()=>{ok=1};const fb=()=>{if(ok)return;ok=1;thV=null;speechSynthesis.cancel();setTimeout(()=>run(false),60)};u.onerror=fb;setTimeout(()=>{if(!speechSynthesis.speaking)fb()},1800)}}
+  const run=useV=>parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part);u.lang='th-TH';u.pitch=pre()[1];u.rate=pre()[2];const mv=myV();
+    if(useV&&mv){try{u.voice=mv}catch(e){};if(i===0){let ok=0;u.onstart=()=>{ok=1};const fb=()=>{if(ok)return;ok=1;if(mv===thV)thV=null;speechSynthesis.cancel();setTimeout(()=>run(false),60)};u.onerror=fb;setTimeout(()=>{if(!speechSynthesis.speaking)fb()},1800)}}
     speechSynthesis.speak(u)});
   if(busy){speechSynthesis.cancel();setTimeout(()=>run(true),80)}else run(true)}catch(e){}}
-function say(t){t=norm(t);if(ttsC){ttsC.speak(t,{language:'th',rate:1}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)});return}devSay(t)}
+function say(t){t=norm(t);if(ttsC&&S.eng!=='device'){const o={language:'th',rate:Math.min(1.5,Math.max(.7,pre()[2]))};if(CV[S.cv])o.voice=S.cv;ttsC.speak(t,o).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)});return}devSay(t)}
 const stopSay=()=>{try{if(ttsC)ttsC.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()};
 (async()=>{try{if(window.claude&&claude.use)ttsC=await claude.use('tts')}catch(e){}if(ttsC&&!document.querySelector('.spk'))render()})();
 function sndUI(){const a=document.getElementById('bs'),b=document.getElementById('bm');if(a){a.textContent=sndOn()?'🔊':'🔇';a.classList.toggle('off',!sndOn())}if(b)b.classList.toggle('off',!musOn())}
@@ -508,10 +513,24 @@ let unlocked=0;document.addEventListener('pointerdown',e=>{if(unlocked)return;un
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()});
 const ANS={j:1,h:1,dj:1,dfx:1,dsp:1,dhf:1,sp:1,fx:1,pc:1};
 
+
+/* ---------- เลือกเสียงบิต ---------- */
+const SAMPLE='สวัสดี น้องนาย เราชื่อน้องบิต เสียงแบบนี้ชอบไหม';
+V.voice=()=>{const tv=thVoices();let h=backBtn+stage('yay','เลือกเสียงของเราได้เลย! กด <b>ลองฟัง</b> แล้วเลือกแบบที่ชอบที่สุด')+'<div class="panel"><h2>เสียงของบิต</h2>';
+  h+='<h4>แบบเสียง</h4><div class="opts">'+Object.entries(PRE).map(([k,[n]])=>`<button class="opt ${(S.vp||'n')===k?'good':''}" data-a="vp" data-v="${k}">${n}</button>`).join('')+'</div>';
+  if(ttsC){h+='<h4>ใช้เสียงจาก</h4><div class="opts"><button class="opt '+(S.eng!=='device'?'good':'')+'" data-a="eng" data-v="claude">เสียงของ Claude</button><button class="opt '+(S.eng==='device'?'good':'')+'" data-a="eng" data-v="device">เสียงในเครื่องนี้</button></div>';
+    if(S.eng!=='device')h+='<h4>เสียง Claude</h4><div class="opts"><button class="opt '+(!CV[S.cv]?'good':'')+'" data-a="cv" data-v="">อัตโนมัติ</button>'+Object.entries(CV).map(([k,n])=>`<button class="opt ${S.cv===k?'good':''}" data-a="cv" data-v="${k}">${n}</button>`).join('')+'</div><p class="muted">เสียง Claude ปรับความแหลมไม่ได้ ใช้ได้แค่ความเร็ว</p>'}
+  if(!ttsC||S.eng==='device'){h+='<h4>เสียงไทยในเครื่องนี้</h4>';
+    h+=tv.length?'<div class="opts"><button class="opt '+(!S.vname?'good':'')+'" data-a="vn" data-v="">อัตโนมัติ (เลือกให้)</button>'+tv.map(v=>`<button class="opt ${S.vname===v.name?'good':''}" data-a="vn" data-v="${esc(v.name)}">${esc(v.name)}</button>`).join('')+'</div>':'<p class="muted">ไม่พบเสียงภาษาไทยในเครื่องนี้ หรือกำลังโหลด</p>';
+    h+='<p class="muted">อยากได้เสียงเพิ่ม: iPhone ไปที่ การตั้งค่า → การช่วยการเข้าถึง → เนื้อหาที่พูด → เสียง → ไทย แล้วดาวน์โหลดเสียงเพิ่ม · Android ติดตั้ง Speech Services by Google แล้วโหลดเสียงไทย</p>'}
+  h+=`<div class="row"><button class="go" data-a="vtry">🔊 ลองฟัง</button></div>`;
+  return h+'</div>'};
+
 /* ---------- ปุ่มทั้งหมด ---------- */
 const A={
  snd:()=>{S.snd=sndOn()?0:1;save();sndUI();if(!sndOn())stopSay()},
  mus:()=>{S.mus=musOn()?0:1;save();sndUI();ac();musSync()},
+ vp:v=>{S.vp=v;save();render();say(SAMPLE)},eng:v=>{S.eng=v;save();render();say(SAMPLE)},cv:v=>{S.cv=v;save();render();say(SAMPLE)},vn:v=>{S.vname=v;save();render();say(SAMPLE)},vtry:()=>say(SAMPLE),
  say:()=>{const b=document.querySelector('.bub');if(b)say(b.innerText.replace('🔊','').trim())},
  go:v=>{if(v==='home')pOK=0;if(v==='parent'&&!pOK)return go('gate',{next:'parent'});go(v)},
  j:v=>{const d=L1[st.i];st.jok=(+v===d.ok);if(st.jok)st.sc++;st.ph='h';render()},
