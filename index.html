@@ -495,13 +495,16 @@ function pickV(){if(!hasTTS)return;const V=speechSynthesis.getVoices().filter(v=
   const sc=v=>(/premium|enhanced|natural|neural|online/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0)+(/narisa|kanya|premwadee|achara|niwat/i.test(v.name)?1:0);
   thV=V.sort((a,b)=>sc(b)-sc(a))[0]}
 if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}}
-function devSay(t){if(!hasTTS)return;try{speechSynthesis.cancel();
-  t.split(/ \. |\s{2,}/).filter(Boolean).forEach(part=>{const u=new SpeechSynthesisUtterance(part);u.lang='th-TH';u.rate=1;u.pitch=1;if(thV)u.voice=thV;speechSynthesis.speak(u)})}catch(e){}}
+function devSay(t){if(!hasTTS)return;try{const parts=t.split(/ \. |\s{2,}/).filter(Boolean),busy=speechSynthesis.speaking||speechSynthesis.pending;
+  const run=useV=>parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part);u.lang='th-TH';u.rate=1;u.pitch=1;
+    if(useV&&thV){u.voice=thV;if(i===0){let ok=0;u.onstart=()=>{ok=1};const fb=()=>{if(ok)return;ok=1;thV=null;speechSynthesis.cancel();setTimeout(()=>run(false),60)};u.onerror=fb;setTimeout(()=>{if(!speechSynthesis.speaking)fb()},1800)}}
+    speechSynthesis.speak(u)});
+  if(busy){speechSynthesis.cancel();setTimeout(()=>run(true),80)}else run(true)}catch(e){}}
 function say(t){t=norm(t);if(ttsC){ttsC.speak(t,{language:'th',rate:1}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)});return}devSay(t)}
 const stopSay=()=>{try{if(ttsC)ttsC.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()};
 (async()=>{try{if(window.claude&&claude.use)ttsC=await claude.use('tts')}catch(e){}if(ttsC&&!document.querySelector('.spk'))render()})();
 function sndUI(){const a=document.getElementById('bs'),b=document.getElementById('bm');if(a){a.textContent=sndOn()?'🔊':'🔇';a.classList.toggle('off',!sndOn())}if(b)b.classList.toggle('off',!musOn())}
-let unlocked=0;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=1;ac();musSync()},{capture:true});
+let unlocked=0;document.addEventListener('pointerdown',e=>{if(unlocked)return;unlocked=1;ac();musSync();if(view==='home'&&sndOn()&&!e.target.closest('[data-a]')){const b=document.querySelector('.bub');if(b)say(b.innerText.replace('🔊','').trim())}},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()});
 const ANS={j:1,h:1,dj:1,dfx:1,dsp:1,dhf:1,sp:1,fx:1,pc:1};
 
@@ -561,7 +564,7 @@ const A={
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||view!=='gate')return;const b=document.querySelector('.panel .go');if(b)b.click()});
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!st.d)return;const p=f.split('.');
   if(p[0]==='title')st.d.title=e.target.value;else{const q=st.d.qs[+p[1]];if(p[2]==='c')q.c[+p[3]]=e.target.value;else q[p[2]]=e.target.value}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,sc=st.sc;
+document.addEventListener('click',e=>{if(e.target.closest('.stage svg')&&unlocked>1){A.say();return}unlocked=2;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,sc=st.sc;
   if(a!=='say')stopSay();
   A[a](v);
   if(ANS[a])sfx(st.sc>sc?'good':'bad');
