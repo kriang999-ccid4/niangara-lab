@@ -82,15 +82,15 @@ table.pic td{font-size:24px;letter-spacing:2px}
 .rv{border-top:2px dashed var(--line);padding:12px 0}
 .conf{position:fixed;top:-20px;font-size:26px;z-index:8;animation:fall 2.4s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-@media (max-width:560px){header h1{font-size:18px}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
+@media (max-width:560px){header h1{font-size:20px;flex-basis:100%}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bob,.cd span,.conf{animation:none}}
 </style>
 </head>
 <body>
 <header><h1>📚 ติวสนุก Pre NT ป.3</h1>
 <button class="pill" id="bs" data-a="snd" aria-label="เปิดปิดเสียง">🔊</button>
-<button class="pill" id="bt" data-a="tm">⏱</button>
-<button class="pill" id="ba" data-a="auto">🗣 อ่านโจทย์</button>
+<button class="pill" id="bm" data-a="mus" aria-label="เปิดปิดเพลง">🎵</button><button class="pill" data-a="go" data-v="voice" aria-label="เลือกเสียงบิต">🎤</button><button class="pill" id="bt" data-a="tm">⏱</button>
+<button class="pill" id="ba" data-a="auto">🗣 อ่าน</button>
 </header>
 <main id="app"></main>
 <script>
@@ -114,7 +114,11 @@ const PS={
  p3:{t:'ประกาศ ห้องสมุดโรงเรียน',x:'📢 ประกาศจากห้องสมุด\nเปิดให้ยืมหนังสือ วันจันทร์ ถึง วันศุกร์ เวลา 12.00 – 13.00 น.\nยืมได้ครั้งละ 2 เล่ม และต้องคืนภายใน 7 วัน\nกรุณาพูดเบาๆ และรักษาความสะอาดของหนังสือ'},
  p4:{t:'วิธีทำน้ำมะนาว',x:'วิธีทำน้ำมะนาว 1 แก้ว\n1. คั้นน้ำมะนาว 2 ช้อนโต๊ะ\n2. ใส่น้ำเชื่อม 3 ช้อนโต๊ะ\n3. เติมน้ำเปล่าครึ่งแก้ว แล้วคนให้เข้ากัน\n4. ใส่น้ำแข็งจนเต็มแก้ว พร้อมดื่ม'},
  p5:{t:'บทกลอน ฝนมา',x:'ฝนตกพรำพรำ   ฉ่ำชื่นใจ\nต้นไม้ใบไหว   ไหวไปมา\nกบเขียดร้องรับ   ขับกล่อมนา\nชาวนายิ้มร่า   ข้าวกล้างาม'},
- p6:{t:'เรื่อง ดอยสุเทพ',x:'ดอยสุเทพเป็นภูเขาที่อยู่ใกล้ตัวเมืองเชียงใหม่ บนดอยมีวัดพระธาตุดอยสุเทพที่สวยงาม นักท่องเที่ยวต้องเดินขึ้นบันไดนาคกว่าสามร้อยขั้นเพื่อไปไหว้พระธาตุ\nอากาศบนดอยเย็นสบาย มีต้นไม้มากมาย ทุกคนจึงควรช่วยกันรักษาป่า ไม่ทิ้งขยะ และไม่เด็ดดอกไม้'}
+ p6:{t:'เรื่อง ดอยสุเทพ',x:'ดอยสุเทพเป็นภูเขาที่อยู่ใกล้ตัวเมืองเชียงใหม่ บนดอยมีวัดพระธาตุดอยสุเทพที่สวยงาม นักท่องเที่ยวต้องเดินขึ้นบันไดนาคกว่าสามร้อยขั้นเพื่อไปไหว้พระธาตุ\nอากาศบนดอยเย็นสบาย มีต้นไม้มากมาย ทุกคนจึงควรช่วยกันรักษาป่า ไม่ทิ้งขยะ และไม่เด็ดดอกไม้'},
+ p7:{t:'จดหมายถึงคุณยาย',x:'เชียงใหม่ วันที่ 5 ธันวาคม\nคุณยายที่รัก\n    หนูสบายดีค่ะ ตอนนี้หนูกำลังฝึกทำข้อสอบเพื่อเตรียมสอบ NT หนูอ่านหนังสือทุกวัน วันหยุดปีใหม่หนูจะไปเยี่ยมคุณยายที่ลำปางนะคะ หนูคิดถึงแกงฮังเลของคุณยายมากค่ะ\nรักคุณยายมาก\nน้องนาย'},
+ p8:{t:'ประกาศ งานวันเด็ก',x:'🎈 ขอเชิญร่วมงานวันเด็ก\nวันเสาร์ที่ 9 มกราคม เวลา 08.30 – 12.00 น.\nณ สนามโรงเรียน\nกิจกรรม: เกมชิงรางวัล ระบายสี ประกวดร้องเพลง\nเด็กทุกคนรับขนมฟรี'},
+ p9:{t:'เรื่อง ต้นมะม่วงของปู่',x:'ปู่ปลูกต้นมะม่วงไว้ข้างบ้านตั้งแต่น้องนายยังเล็ก ปู่รดน้ำ ใส่ปุ๋ย และถอนหญ้ารอบต้นทุกสัปดาห์\nเวลาผ่านไปหลายปี ต้นมะม่วงก็ออกผลดกเต็มต้น ปู่แบ่งมะม่วงให้เพื่อนบ้านทุกหลัง ทุกคนต่างขอบคุณปู่'},
+ p10:{t:'ฉลากนมกล่อง',x:'🥛 นมรสจืด ยูเอชที 200 มิลลิลิตร\nควรบริโภคก่อน: 20 ม.ค. 70\nเก็บในที่แห้งและเย็น หลีกเลี่ยงแสงแดด\nเขย่าก่อนดื่ม'}
 };
 const TB=[
  ['อ่านจับใจความ','น้องนายไปตลาดกับใคร',['คุณแม่','คุณพ่อ','คุณยาย','เพื่อน'],'เรื่องบอกว่า "ไปตลาดกับคุณแม่"','p1'],
@@ -194,6 +198,57 @@ const TB=[
  ['การเขียน การพูด','ฟังครูอธิบายแล้วไม่เข้าใจ ควรทำอย่างไร',['ยกมือถามอย่างสุภาพ','เงียบไว้ไม่ถาม','ลุกไปถามเพื่อนทันที','ตะโกนถาม'],'ยกมือขออนุญาตแล้วถามอย่างสุภาพ'],
  ['การเขียน การพูด','โฆษณาบอกว่า "กินขนมนี้แล้วเก่งทันที" ควรคิดอย่างไร',['ไม่ควรเชื่อทันที ต้องคิดไตร่ตรองก่อน','เชื่อเลยเพราะอยู่ในโฆษณา','รีบซื้อมากินเยอะๆ','บอกเพื่อนให้ซื้อตาม'],'ฟังหรือดูโฆษณาต้องแยกข้อเท็จจริงกับคำชวนเชื่อ'],
  ['วรรณกรรม','บทอาขยาน "เด็กเอ๋ยเด็กน้อย ความรู้เรายังด้อยเร่งศึกษา" สอนเรื่องใด',['ให้ขยันหาความรู้','ให้เล่นกับเพื่อน','ให้ช่วยงานบ้าน','ให้ประหยัดเงิน'],'"เร่งศึกษา" คือให้รีบขยันเรียนหาความรู้'],
+  ['อ่านจับใจความ','ใครเป็นผู้เขียนจดหมายฉบับนี้',['น้องนาย','คุณยาย','คุณแม่','คุณครู'],'ท้ายจดหมายลงชื่อ "น้องนาย"','p7'],
+ ['อ่านจับใจความ','คุณยายอยู่ที่จังหวัดใด',['ลำปาง','เชียงใหม่','ลำพูน','เชียงราย'],'"หนูจะไปเยี่ยมคุณยายที่ลำปาง"','p7'],
+ ['อ่านจับใจความ','น้องนายจะไปเยี่ยมคุณยายเมื่อใด',['วันหยุดปีใหม่','วันที่ 5 ธันวาคม','วันสอบ NT','วันเด็ก'],'"วันหยุดปีใหม่หนูจะไปเยี่ยมคุณยาย"','p7'],
+ ['อ่านจับใจความ','อาหารที่น้องนายคิดถึงคืออะไร',['แกงฮังเล','ข้าวซอย','แกงจืด','ไข่เจียว'],'"หนูคิดถึงแกงฮังเลของคุณยาย"','p7'],
+ ['อ่านจับใจความ','งานวันเด็กจัดขึ้นที่ใด',['สนามโรงเรียน','ห้องสมุด','วัด','ตลาด'],'"ณ สนามโรงเรียน"','p8'],
+ ['อ่านจับใจความ','กิจกรรมใด "ไม่มี" ในงานวันเด็ก',['แข่งฟุตบอล','ระบายสี','ประกวดร้องเพลง','เกมชิงรางวัล'],'ในประกาศไม่มีการแข่งฟุตบอล','p8'],
+ ['อ่านจับใจความ','งานวันเด็กเลิกเวลาใด',['12.00 น.','08.30 น.','09.00 น.','16.00 น.'],'"เวลา 08.30 – 12.00 น." งานเลิกเที่ยงตรง','p8'],
+ ['อ่านจับใจความ','ประกาศนี้เขียนขึ้นเพื่ออะไร',['เชิญชวนให้มาร่วมงาน','เล่านิทาน','สอนวิธีทำขนม','ขอยืมหนังสือ'],'ขึ้นต้นว่า "ขอเชิญร่วมงาน" จึงเป็นการเชิญชวน','p8'],
+ ['อ่านจับใจความ','ปู่ดูแลต้นมะม่วงอย่างไร',['รดน้ำ ใส่ปุ๋ย ถอนหญ้า','ตัดกิ่งทิ้งทุกวัน','ไม่ได้ดูแลเลย','จ้างคนอื่นดูแล'],'"ปู่รดน้ำ ใส่ปุ๋ย และถอนหญ้ารอบต้นทุกสัปดาห์"','p9'],
+ ['วรรณกรรม','เรื่องต้นมะม่วงของปู่ให้ข้อคิดว่าอย่างไร',['ความขยันอดทนทำให้ได้ผลดี และควรแบ่งปัน','มะม่วงอร่อยที่สุด','ไม่ควรปลูกต้นไม้ข้างบ้าน','ควรเก็บของไว้คนเดียว'],'ปู่ดูแลอย่างอดทนจนได้ผล แล้วยังแบ่งปันให้เพื่อนบ้าน','p9'],
+ ['ความหมายของคำ','คำว่า "ดก" ในเรื่องนี้หมายความว่าอย่างไร',['มีมาก','มีน้อย','ยังไม่สุก','เน่าเสีย'],'ออกผล "ดก" คือมีผลมาก','p9'],
+ ['อ่านจับใจความ','นมกล่องนี้มีปริมาณเท่าใด',['200 มิลลิลิตร','20 มิลลิลิตร','2 ลิตร','70 มิลลิลิตร'],'ฉลากเขียนว่า 200 มิลลิลิตร','p10'],
+ ['อ่านจับใจความ','ควรเก็บนมกล่องนี้อย่างไร',['เก็บในที่แห้งและเย็น','ตากแดดไว้','แช่ในน้ำร้อน','เก็บในที่ชื้น'],'"เก็บในที่แห้งและเย็น หลีกเลี่ยงแสงแดด"','p10'],
+ ['อ่านจับใจความ','ก่อนดื่มนมควรทำอย่างไร',['เขย่ากล่อง','แช่แข็ง','ต้มให้เดือด','เติมน้ำตาล'],'ฉลากบอกว่า "เขย่าก่อนดื่ม"','p10'],
+ ['อ่านจับใจความ','ถ้าวันนี้เป็นวันที่ 25 ม.ค. 70 ควรทำอย่างไรกับนมกล่องนี้',['ไม่ควรดื่ม เพราะเลยวันที่ควรบริโภคแล้ว','ดื่มได้เลย','รีบแช่ตู้เย็นแล้วดื่ม','ดื่มครึ่งกล่อง'],'ควรบริโภคก่อน 20 ม.ค. 70 วันที่ 25 เลยมาแล้ว','p10'],
+ ['สะกดคำ','ข้อใดเขียนถูกต้อง',['บันได','บรรได','บันใด','บรรใด'],'เขียนว่า "บันได"'],
+ ['สะกดคำ','ข้อใดเขียนถูกต้อง',['ลายเซ็น','ลายเซ็นต์','ลายเซนต์','ลายเช็น'],'เขียนว่า "ลายเซ็น" ไม่มี ต์'],
+ ['สะกดคำ','ข้อใดเขียนถูกต้อง',['สังเกต','สังเกตุ','สังเกด','สังเกฏ'],'เขียนว่า "สังเกต" ไม่มีสระอุ'],
+ ['สะกดคำ','ข้อใดเขียนถูกต้อง',['หลับใหล','หลับไหล','หลับใหร','หลับไหร'],'"หลับใหล" ใช้ไม้ม้วน'],
+ ['สะกดคำ','ข้อใดเขียนถูกต้อง',['คลินิก','คลีนิก','คลินิค','คลีนิค'],'เขียนว่า "คลินิก" สระอิ และ ก สะกด'],
+ ['สะกดคำ','ข้อใดเขียนถูกต้อง',['ทะเลาะ','ทะเลอะ','ทะเราะ','ทเลาะ'],'เขียนว่า "ทะเลาะ"'],
+ ['มาตราตัวสะกด','คำว่า "ยาว" สะกดด้วยมาตราใด',['แม่เกอว','แม่เกย','แม่กม','แม่กง'],'ว เป็นตัวสะกดในแม่เกอว'],
+ ['มาตราตัวสะกด','คำว่า "ส้ม" สะกดด้วยมาตราใด',['แม่กม','แม่กน','แม่กง','แม่กบ'],'ม เป็นตัวสะกดในแม่กม'],
+ ['มาตราตัวสะกด','ข้อใดเป็นคำในแม่กง "ทุกคำ"',['ช้าง ลิง ปลิง','ช้าง ม้า วัว','กบ ปู ปลา','นก หนู งู'],'ง เป็นตัวสะกดแม่กง: ช้าง ลิง ปลิง'],
+ ['มาตราตัวสะกด','คำใดสะกดด้วยแม่กด',['เพชร','ผม','บ้าน','ขาย'],'"เพชร" ช เป็นตัวสะกด (ร ไม่ออกเสียง) อยู่แม่กด'],
+ ['วรรณยุกต์','คำว่า "ปลา" มีเสียงวรรณยุกต์ใด',['เสียงสามัญ','เสียงเอก','เสียงโท','เสียงจัตวา'],'อักษรกลาง คำเป็น ไม่มีรูปวรรณยุกต์ = เสียงสามัญ'],
+ ['วรรณยุกต์','คำว่า "ไข่" มีเสียงวรรณยุกต์ใด',['เสียงเอก','เสียงโท','เสียงสามัญ','เสียงตรี'],'ข อักษรสูง + ไม้เอก = เสียงเอก'],
+ ['วรรณยุกต์','คำว่า "เสือ" มีเสียงวรรณยุกต์ใด',['เสียงจัตวา','เสียงสามัญ','เสียงเอก','เสียงโท'],'อักษรสูง คำเป็น ไม่มีรูปวรรณยุกต์ = เสียงจัตวา'],
+ ['วรรณยุกต์','คำว่า "ม้า" มีรูปวรรณยุกต์ใด',['ไม้โท','ไม้ตรี','ไม้เอก','ไม้จัตวา'],'เขียนด้วยไม้โท แต่ออกเสียงตรี เพราะ ม เป็นอักษรต่ำ'],
+ ['ควบกล้ำ อักษรนำ','ข้อใดเป็นคำควบกล้ำ "ทุกคำ"',['ปลา ครู ขวด','หมา หมู แมว','ตลาด ขนม สนุก','หลาน หนู หมอ'],'ปล คร ขว เป็นอักษรควบ'],
+ ['ควบกล้ำ อักษรนำ','คำว่า "สนุก" อ่านอย่างไร',['สะ-หนุก','สะ-นุก','สน-นุก','สอ-นุก'],'ส นำ น อ่านว่า สะ-หนุก'],
+ ['ควบกล้ำ อักษรนำ','คำว่า "เศร้า" อ่านออกเสียงอย่างไร',['เส้า','เศ-ร้า','เสร้า (ออกเสียง ร)','เซ้า'],'ศร เป็นควบไม่แท้ ไม่ออกเสียง ร อ่านว่า เส้า'],
+ ['คำคล้องจอง','"ฝนตก ..." คำใดต่อแล้วคล้องจอง',['นกร้อง','ลมพัด','ฟ้าร้อง','แดดออก'],'"ตก" คล้องกับ "นก"'],
+ ['คำคล้องจอง','ข้อใดเป็นคำคล้องจอง',['รักเรียน เพียรอ่าน','ตื่นเช้า ไปโรงเรียน','กินข้าว ดูทีวี','อาบน้ำ แปรงฟัน'],'"เรียน" คล้องกับ "เพียร"'],
+ ['คำคล้องจอง','คำใดคล้องจองกับคำว่า "ปู"',['ดู','ปา','ปี','ไป'],'"ปู" กับ "ดู" ใช้สระอูเหมือนกัน'],
+ ['ความหมายของคำ','คำว่า "บิดา" หมายถึงใคร',['พ่อ','แม่','ปู่','ลุง'],'บิดา = พ่อ มารดา = แม่'],
+ ['ความหมายของคำ','คำใดหมายถึง "ดอกไม้"',['บุปผา','ปักษา','มัจฉา','พฤกษา'],'บุปผา=ดอกไม้ ปักษา=นก มัจฉา=ปลา พฤกษา=ต้นไม้'],
+ ['ความหมายของคำ','"ช้าๆ ได้พร้าเล่มงาม" หมายความว่าอย่างไร',['ทำอย่างค่อยเป็นค่อยไป ประณีต จะได้ผลดี','ทำช้าจะได้มีดเล่มใหม่','ให้รีบทำให้เสร็จเร็วๆ','ไม่ควรทำงาน'],'สำนวนนี้สอนให้ทำงานอย่างตั้งใจ ไม่รีบร้อน'],
+ ['ความหมายของคำ','"ไก่ขันตอนเช้า" คำว่า ขัน หมายความว่าอย่างไร',['ส่งเสียงร้อง','ภาชนะตักน้ำ','ตลก น่าหัวเราะ','หมุนให้แน่น'],'ในประโยคนี้ ขัน คือไก่ส่งเสียงร้อง'],
+ ['พจนานุกรม ชนิดคำ','คำใดเป็นคำกริยา',['เขียน','ดินสอ','สมุด','เธอ'],'เขียน เป็นคำแสดงการกระทำ'],
+ ['พจนานุกรม ชนิดคำ','คำใดใช้แทนตัวผู้พูดเอง',['ฉัน','เขา','เธอ','มัน'],'ฉัน เป็นสรรพนามแทนตัวผู้พูด'],
+ ['พจนานุกรม ชนิดคำ','"แมวจับหนู" ใครเป็นผู้กระทำ',['แมว','หนู','จับ','ไม่มี'],'แมว เป็นผู้ทำกริยา "จับ"'],
+ ['พจนานุกรม ชนิดคำ','ข้อใดเรียงคำตามพจนานุกรมได้ถูกต้อง',['ขนม ขวด ขาว ขิง','ขาว ขิง ขนม ขวด','ขิง ขาว ขวด ขนม','ขวด ขนม ขิง ขาว'],'พยัญชนะต้นเหมือนกัน คำที่ตามด้วยพยัญชนะ (ขน ขว) มาก่อนคำที่มีสระ แล้วเรียงสระ อา ก่อน อิ'],
+ ['ภาษาถิ่น','คำเมืองว่า "บ่" ตรงกับคำใด',['ไม่','ใช่','มาก','ไป'],'บ่ = ไม่ เช่น บ่ไป = ไม่ไป'],
+ ['ภาษาถิ่น','คำเมืองว่า "ปิ๊กบ้าน" หมายความว่าอย่างไร',['กลับบ้าน','ออกจากบ้าน','ทาสีบ้าน','สร้างบ้าน'],'ปิ๊ก = กลับ'],
+ ['ภาษาถิ่น','คำเมืองว่า "ขอบใจเจ้า" คำว่า เจ้า ใช้ทำหน้าที่อะไร',['คำลงท้ายแสดงความสุภาพ เหมือน ค่ะ/ครับ','เรียกเจ้านาย','หมายถึงพระราชา','หมายถึงเด็ก'],'เจ้า เป็นคำลงท้ายสุภาพของคนเหนือ'],
+ ['การเขียน การพูด','ข้อใดเป็นการแนะนำตนเองที่เหมาะสม',['สวัสดีค่ะ หนูชื่อนาย เรียนชั้น ป.3 ค่ะ','ชื่อนาย จบ','เฮ้ ชื่อนายนะ','ไม่บอกชื่อดีกว่า'],'แนะนำตัวควรทักทาย บอกชื่อ และใช้คำสุภาพ'],
+ ['การเขียน การพูด','เครื่องหมาย ? ใช้เมื่อใด',['ท้ายประโยคคำถาม','ท้ายประโยคบอกเล่า','หลังชื่อคน','ระหว่างตัวเลข'],'? คือเครื่องหมายคำถาม'],
+ ['การเขียน การพูด','กรอกแบบฟอร์มช่อง "ชื่อ-สกุล" ควรเขียนอะไร',['ชื่อจริงและนามสกุล','ชื่อเล่นอย่างเดียว','ชื่อโรงเรียน','ชื่อคุณครู'],'ชื่อ-สกุล คือชื่อจริงและนามสกุล'],
+ ['วรรณกรรม','นิทานเรื่อง "เด็กเลี้ยงแกะ" ให้ข้อคิดว่าอย่างไร',['ไม่ควรพูดโกหก เพราะจะไม่มีใครเชื่อ','ควรเลี้ยงแกะให้มาก','หมาป่าเป็นสัตว์ใจดี','ควรตะโกนบ่อยๆ'],'เด็กโกหกบ่อยจนตอนเจอหมาป่าจริงไม่มีใครเชื่อ'],
+ ['วรรณกรรม','บทร้อยกรองต่างจากร้อยแก้วอย่างไร',['มีคำคล้องจองและจังหวะ','มีตัวเลขมากกว่า','ไม่มีความหมาย','เขียนยาวกว่าเสมอ'],'ร้อยกรองแต่งให้มีสัมผัสคล้องจอง ส่วนร้อยแก้วเป็นความเรียงธรรมดา'],
  ['วรรณกรรม','นิทานเรื่อง "กระต่ายกับเต่า" ให้ข้อคิดว่าอย่างไร',['อย่าประมาท ความพยายามอยู่ที่ไหน ความสำเร็จอยู่ที่นั่น','วิ่งเร็วชนะเสมอ','ควรนอนหลับให้มาก','เต่าไม่ชอบกระต่าย'],'กระต่ายประมาทจึงแพ้เต่าที่พยายามไม่หยุด']
 ];
 const TH_T=[...new Set(TB.map(x=>x[0]))];
@@ -320,14 +375,14 @@ const TOPICS={th:TH_T,ma:MA_T};
 /* ===== สร้างชุดคำถาม (กันซ้ำด้วย S.seen) ===== */
 const sKey=x=>hash(x.q+'|'+x.o[0]);
 function thItem(x){return{s:'th',t:x[0],q:x[1],o:x[2].slice(),e:x[3],p:x[4]||null}}
-function mkMath(t){const gs=MG[t];for(let i=0;i<12;i++){const x=Object.assign({s:'ma',t},pick(gs)());if(x.o.length<4)continue;if(!S.seen.ma.includes(sKey(x))||i===11)return x}return null}
-function makeSet(sub,topics,n){const out=[],used=new Set();
- if(sub==='th'){let pool=TB.filter(x=>topics.includes(x[0])).map(thItem);let fresh=pool.filter(x=>!S.seen.th.includes(sKey(x)));
-  if(fresh.length<n){const hs=new Set(pool.map(sKey));S.seen.th=S.seen.th.filter(h=>!hs.has(h));fresh=pool}
+function mkMath(t,sk){sk=sk||'ma';const SN=S.seen[sk]||(S.seen[sk]=[]);const gs=MG[t];for(let i=0;i<12;i++){const x=Object.assign({s:'ma',t},pick(gs)());if(x.o.length<4)continue;if(!SN.includes(sKey(x))||i===11)return x}return null}
+function makeSet(sub,topics,n,sk){sk=sk||sub;const out=[],used=new Set(),SN=S.seen[sk]||(S.seen[sk]=[]);
+ if(sub==='th'){let pool=TB.filter(x=>topics.includes(x[0])).map(thItem);let fresh=pool.filter(x=>!SN.includes(sKey(x)));
+  if(fresh.length<n){const hs=new Set(pool.map(sKey));S.seen[sk]=SN.filter(h=>!hs.has(h));fresh=pool}
   /* กระจายหัวข้อ: วนหยิบทีละหัวข้อ */
   const by={};shuf(fresh).forEach(x=>(by[x.t]=by[x.t]||[]).push(x));let ks=shuf(Object.keys(by));
   while(out.length<n&&ks.length){ks=ks.filter(k=>by[k].length);ks.forEach(k=>{if(out.length<n&&by[k].length)out.push(by[k].pop())})}
- }else{let ts=[];while(ts.length<n)ts=ts.concat(shuf(topics));ts.slice(0,n).forEach(t=>{let x;for(let i=0;i<6;i++){x=mkMath(t);if(x&&!used.has(sKey(x)))break}used.add(sKey(x));out.push(x)})}
+ }else{let ts=[];while(ts.length<n)ts=ts.concat(shuf(topics));ts.slice(0,n).forEach(t=>{let x;for(let i=0;i<6;i++){x=mkMath(t,sk);if(x&&!used.has(sKey(x)))break}used.add(sKey(x));out.push(x)})}
  return shuf(out).map(x=>prep(x))}
 function prep(x,noInp){const o=x.o.map((v,i)=>({v,c:i===0}));x.view=shuf(o);x.inp=!noInp&&x.s==='ma'&&x.n!=null&&Math.random()<.25;return x}
 
@@ -399,20 +454,52 @@ const SFX={tap:()=>bell(1320,0,.07,.06),
  ring:()=>{trill(1320,0,.45,.18);trill(1320,.65,.45,.18);buzz([450,200,450])}};
 const sfx=k=>{if(sndOn())try{SFX[k]()}catch(e){}};
 const hasTTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
-const norm=t=>t.replace(/(\d{1,2})\.(\d{2}) น\./g,'$1 นาฬิกา $2 นาที').replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d),(\d{3})/g,'$1$2').replace(/×/g,' คูณ ').replace(/÷/g,' หาร ').replace(/−/g,' ลบ ').replace(/\+/g,' บวก ').replace(/=/g,' เท่ากับ ')
+const pre0=t=>t.replace(/(\d{1,2})\.(\d{2}) น\./g,'$1 นาฬิกา $2 นาที').replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d),(\d{3})/g,'$1$2').replace(/×/g,' คูณ ').replace(/÷/g,' หาร ').replace(/−/g,' ลบ ').replace(/\+/g,' บวก ').replace(/=/g,' เท่ากับ ')
   .replace(/□/g,' อะไร ').replace(/[…"“”→←✓✗★·()📢]/g,' ').replace(/[?!]/g,' ').replace(/\n+/g,' . ').replace(/\s+/g,' ').trim();
-let thV=null;function pickV(){if(!hasTTS)return;const V=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));if(V.length)thV=V.sort((a,b)=>(/google|premium|natural/i.test(b.name)?1:0)-(/google|premium|natural/i.test(a.name)?1:0))[0]}
-if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}}
-function devSay(t){if(!hasTTS)return;try{speechSynthesis.cancel();t.split(' . ').filter(Boolean).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang='th-TH';if(thV)u.voice=thV;u.rate=.95;speechSynthesis.speak(u)})}catch(e){}}
-let gtA=null,gtBad=0,gtTok=0;
+const MEL=[523,587,659,784,880,784,659,587,523,659,784,659,587,523,587,392];
+function musTick(){if(!musOn()||!AC||document.hidden)return;const f=MEL[beat%MEL.length];tone(f,0,.5,'sine',.035);if(beat%4===0)tone(f/2,0,.9,'triangle',.03);beat++}
+function musSync(){clearInterval(musT);if(musOn()&&AC)musT=setInterval(musTick,420)}
+let ttsC=null,thV=null;
+const PRE={n:['ปกติ',1,1],r:['หุ่นยนต์น่ารัก (เสียงแหลม)',1.6,1.05],d:['เสียงทุ้ม',.6,.92],s:['ช้าๆ ชัดๆ',1,.8],f:['เร็วปรื๋อ',1.2,1.3]};
+const pre=()=>PRE[S.vp]||PRE.n;
+const CV={buttery:'นุ่มนวล',airy:'ใสๆ',glassy:'สดใส',rounded:'อบอุ่น'};
+const thVoices=()=>hasTTS?speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)):[];
+const myV=()=>{if(S.vname){const v=thVoices().find(v=>v.name===S.vname);if(v)return v}return thV};
+const norm=t=>t.replace(/×/g,' คูณ ').replace(/÷/g,' หาร ').replace(/−/g,' ลบ ').replace(/(\d)\s*-\s*(\d)/g,'$1 ลบ $2').replace(/\+/g,' บวก ').replace(/=/g,' เท่ากับ ')
+  .replace(/(\d)\s*\/\s*(\d)/g,'$1 จาก $2').replace(/%/g,' เปอร์เซ็นต์').replace(/[…"“”→←✓✗★·()]/g,' ').replace(/[?!]/g,' ').replace(/\n+/g,' . ').replace(/\s+/g,' ').trim();
+function pickV(){if(!hasTTS)return;const V=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));if(!V.length)return;
+  const sc=v=>(/premium|enhanced|natural|neural|online/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0)+(/narisa|kanya|premwadee|achara|niwat/i.test(v.name)?1:0);
+  thV=V.sort((a,b)=>sc(b)-sc(a))[0]}
+if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',()=>{pickV();if(view==='voice')render()})}catch(e){}}
+function devSay(t){if(!hasTTS)return;try{const parts=t.split(/ \. |\s{2,}/).filter(Boolean),busy=speechSynthesis.speaking||speechSynthesis.pending;
+  const run=useV=>parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part);u.lang='th-TH';u.pitch=pre()[1];u.rate=pre()[2];const mv=myV();
+    if(useV&&mv){try{u.voice=mv}catch(e){};if(i===0){let ok=0;u.onstart=()=>{ok=1};const fb=()=>{if(ok)return;ok=1;if(mv===thV)thV=null;speechSynthesis.cancel();setTimeout(()=>run(false),60)};u.onerror=fb;setTimeout(()=>{if(!speechSynthesis.speaking)fb()},1800)}}
+    speechSynthesis.speak(u)});
+  if(busy){speechSynthesis.cancel();setTimeout(()=>run(true),80)}else run(true)}catch(e){}}
+function claSay(t){const o={language:'th',rate:Math.min(1.5,Math.max(.7,pre()[2]))};if(CV[S.cv])o.voice=S.cv;ttsC.speak(t,o).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable'))ttsC=null;if(!e||e.code!=='viewer_stopped')devSay(t)})}
+function say(t){if(!sndOn())return;t=norm(pre0(plain(t)));const e=eng(),alt=()=>{if(ttsC&&e!=='device')claSay(t);else devSay(t)};
+  if(e==='gt'&&!gtBad&&navigator.onLine!==false){if(hasTTS)speechSynthesis.cancel();gtSay(t,alt);return}gtStop();
+  if(e==='claude'||(e==='gt'&&ttsC))claSay(t);else devSay(t)}
+/* เสียงไทยชัด: Google Translate TTS แบบเดียวกับเกม CyberGuard (ไม่ใช้คีย์ ต้องต่อเน็ต) */
+let gtA=null,gtBad=0,gtQ=[],gtTok=0;
+const GTP={n:[1,1],r:[1.18,0],d:[.84,0],s:[.8,1],f:[1.3,1]};
+function gtAud(){if(!gtA){gtA=new Audio();gtA.preload='auto';gtA.setAttribute('playsinline','')}return gtA}
 function gtChunks(t){const out=[];t.split(/ \. /).forEach(p=>{p=p.trim();while(p.length>180){let i=p.lastIndexOf(' ',180);if(i<40)i=180;out.push(p.slice(0,i).trim());p=p.slice(i).trim()}if(p)out.push(p)});return out}
-function gtSay(t){if(!gtA){gtA=new Audio();gtA.setAttribute('playsinline','')}const a=gtA,q=gtChunks(t),tok=++gtTok;let i=0;if(!q.length)return;
-  const fail=()=>{if(tok!==gtTok)return;if(i===0){gtBad=1;devSay(t)}};
-  const next=()=>{if(tok!==gtTok||i>=q.length)return;a.src='https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q='+encodeURIComponent(q[i]);
-    a.onended=()=>{i++;next()};a.onerror=fail;const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='NotAllowedError'){if(i===0)devSay(t)}else fail()})};next()}
-function stopSay(){gtTok++;if(gtA)try{gtA.pause()}catch(e){}if(hasTTS)try{speechSynthesis.cancel()}catch(e){}}
-function say(t){if(!sndOn())return;t=norm(plain(t));if(!gtBad&&navigator.onLine!==false){if(hasTTS)speechSynthesis.cancel();gtSay(t)}else devSay(t)}
-let unlocked=0;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=1;ac();try{if(!gtA){gtA=new Audio();gtA.setAttribute('playsinline','');gtA.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';gtA.play().catch(()=>{})}}catch(x){}},{capture:true});
+function gtSay(t,fb){const a=gtAud(),q=gtChunks(t),tok=++gtTok,[r,keep]=GTP[S.vp]||GTP.n;let i=0;if(!q.length)return;
+  const fail=()=>{if(tok!==gtTok)return;if(i===0){gtBad=1;fb()}};
+  const next=()=>{if(tok!==gtTok||i>=q.length)return;
+    a.src='https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q='+encodeURIComponent(q[i]);
+    try{a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=!!keep}catch(e){}
+    a.playbackRate=r;a.defaultPlaybackRate=r;
+    a.onended=()=>{i++;next()};a.onerror=fail;
+    const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='NotAllowedError'){if(i===0)fb()}else fail()})};
+  next()}
+const gtStop=()=>{gtTok++;if(gtA)try{gtA.pause()}catch(e){}};
+const eng=()=>S.eng==='device'?'device':S.eng==='claude'&&ttsC?'claude':'gt';
+const stopSay=()=>{gtStop();try{if(ttsC)ttsC.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()};
+(async()=>{try{if(window.claude&&claude.use)ttsC=await claude.use('tts')}catch(e){}})();
+const SAMPLE='สวัสดี น้องนาย เราชื่อน้องบิต มาติว NT ด้วยกันนะ เสียงแบบนี้ชอบไหม';
+let unlocked=0;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=1;ac();try{const a=gtAud();if(!a.src){a.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';a.play().catch(()=>{})}}catch(x){}musSync()},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()});
 function confetti(n){for(let i=0;i<n;i++){const z=document.createElement('div');z.className='conf';z.textContent=pick(['⭐','🎉','✨','🌟','🎊']);z.style.left=R(0,95)+'vw';z.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(z);setTimeout(()=>z.remove(),3500)}}
 
@@ -423,14 +510,14 @@ function tmStart(){tmStop();tmOut=0;if(!S.tm)return;tmEnd=Date.now()+S.tm*1000;t
 function tmTick(){const b=app.querySelector('.tmr');if(!b){tmStop();return}const left=Math.max(0,tmEnd-Date.now()),n=Math.ceil(left/1000);
   if(n!==tmLast){tmLast=n;if(n>0&&n<=5&&sndOn())tone(n===1?1175:988,0,.08,'triangle',.08)}
   b.classList.toggle('lo',n<=10);b.querySelector('.tb i').style.width=(left/(S.tm*10))+'%';b.querySelector('.tn').textContent=n?`⏱ ${n} วิ`:'หมดเวลา';
-  if(!left&&!tmOut){tmOut=1;tmStop();sfx('tmo');const bub=app.querySelector('.bub');if(bub)bub.innerHTML='<button class="spk" data-a="sayb" aria-label="ฟังบิตพูด">🔊</button>หมดเวลาแล้ว ไม่เป็นไรนะ <b>น้องนาย</b> ค่อยๆ คิดแล้วตอบได้เลย';st.slow=(st.slow||0)+1}}
+  if(!left&&!tmOut){tmOut=1;tmStop();sfx('tmo');const bub=app.querySelector('.bub');if(bub){bub.lastChild.textContent=' หมดเวลาแล้ว ไม่เป็นไรนะ น้องนาย ค่อยๆ คิดแล้วตอบได้เลย';}st.slow=(st.slow||0)+1}}
 
 /* ===== หน้าต่างๆ ===== */
 let view='home',st={};
 const V={};
 function go(v,o){stopSay();tmStop();view=v;st=o||{};render();window.scrollTo(0,0)}
 function render(){app.innerHTML=V[view]();hdr();if(view==='quiz'&&!st.done)tmStart()}
-function hdr(){const b=$('#bs');b.textContent=sndOn()?'🔊':'🔇';b.classList.toggle('off',!sndOn());$('#bt').textContent=S.tm?`⏱ ${S.tm} วิ`:'⏱ ปิด';const a=$('#ba');a.classList.toggle('off',!S.auto)}
+function hdr(){$('#bm').classList.toggle('off',!musOn());const b=$('#bs');b.textContent=sndOn()?'🔊':'🔇';b.classList.toggle('off',!sndOn());$('#bt').textContent=S.tm?`⏱ ${S.tm} วิ`:'⏱ ปิด';const a=$('#ba');a.classList.toggle('off',!S.auto)}
 const dayTo=d=>Math.ceil((new Date(d+'T08:00:00+07:00')-Date.now())/864e5);
 function examCard(){const d=dayTo('2026-12-11');
   if(d>0)return`<div class="exam"><div class="d">${d}<small>วัน</small></div><div>อีก ${d} วัน สอบ Pre NT (ศุกร์ 11 ธ.ค. 69)<br><span style="font-weight:400">แล้วสอบ NT จริงเดือน ก.พ. 70 · สู้ๆ นะน้องนาย!</span></div></div>`;
@@ -441,14 +528,14 @@ V.home=()=>{const w=S.wrong.length;return stage('yay',`สวัสดี <b>น
  `<div class="map">
  <button class="st" data-a="pick" data-v="th"><span class="n" style="background:#ff5d8f">ก</span><h3>ภาษาไทย</h3><span class="muted">อ่านจับใจความ สะกดคำ มาตราตัวสะกด วรรณยุกต์ ภาษาถิ่น</span>${stars(S.best.th||0)}</button>
  <button class="st" data-a="pick" data-v="ma"><span class="n" style="background:#20c997">➗</span><h3>คณิตศาสตร์</h3><span class="muted">จำนวน บวก ลบ คูณ หาร เงิน เวลา การวัด เศษส่วน แผนภูมิ</span>${stars(S.best.ma||0)}</button>
- <button class="st" data-a="mock"><span class="n" style="background:#7b5cff">📝</span><h3>สอบเสมือนจริง</h3><span class="muted">ไทย 10 + คณิต 10 ข้อ จับเวลาทุกข้อ ดูผลแยกเรื่อง</span>${stars(S.best.mock||0)}</button>
+ <button class="st" data-a="mock"><span class="n" style="background:#7b5cff">📝</span><h3>สอบเสมือนจริง</h3><span class="muted">ไทย 10 + คณิต 10 ข้อ ไม่ซ้ำชุดเดิม จับเวลาทุกข้อ${S.mockN?` · ทำไปแล้ว ${S.mockN} ชุด`:''}</span>${stars(S.best.mock||0)}</button>
  <button class="st" data-a="rev" ${w?'':'disabled style="opacity:.6"'}><span class="n" style="background:#ff9f1c">🔁</span><h3>ทบทวนข้อที่พลาด</h3><span class="muted">${w?`มี ${w} ข้อรอให้แก้มือ ตอบถูกแล้วจะหายไปจากกล่อง`:'ยังไม่มีข้อที่พลาด เก่งมาก!'}</span></button>
  </div><button class="st" data-a="go" data-v="parent" style="width:100%;margin-top:14px;min-height:0;background:rgba(255,255,255,.16);color:#fff;border:2px dashed rgba(255,255,255,.5);box-shadow:none"><h3 style="font-size:18px">👨‍👩‍👧 มุมพ่อแม่: ดูเรื่องที่น้องนายต้องฝึกเพิ่ม</h3></button>`};
 V.pick=()=>{const sub=st.sub,T=TOPICS[sub],on=st.on;return`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="go" data-v="home">← หน้าแรก</button></div>`+
  stage('hi',`เลือกเรื่องที่อยากฝึก${subName[sub]}ได้เลย หรือฝึก <b>ทุกเรื่อง</b> ก็ได้นะ น้องนาย`)+
  `<div class="panel"><h2>${subName[sub]}</h2><p class="muted">แตะเพื่อเลือกหรือเอาออก (เลือกอย่างน้อย 1 เรื่อง)</p><div class="chips"><button class="chip ${on.length===T.length?'on':''}" data-a="all">ทุกเรื่อง</button>${T.map((t,i)=>`<button class="chip ${on.includes(t)?'on':''}" data-a="tg" data-v="${i}">${t}</button>`).join('')}</div>
  <div class="row"><button class="go" data-a="start" data-v="10">เริ่มฝึก 10 ข้อ ▶</button><button class="gh" data-a="start" data-v="5">ฝึกสั้น 5 ข้อ</button></div></div>`};
-V.quiz=()=>{const Q=st.qs[st.i],n=st.qs.length;let h=`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="quit">✕ ออก</button><span class="pill" style="flex:1;text-align:center">${subName[st.mode]} · ข้อ ${st.i+1}/${n}</span><span class="pill">⭐ ${st.ok}</span></div>`+bar(st.i,n);
+V.quiz=()=>{const Q=st.qs[st.i],n=st.qs.length;let h=`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="quit">✕ ออก</button><span class="pill" style="flex:1;text-align:center">${subName[st.mode]}${st.mode==='mock'?' ชุดที่ '+(S.mockN||1):''} · ข้อ ${st.i+1}/${n}</span><span class="pill">⭐ ${st.ok}</span></div>`+bar(st.i,n);
  const fb=st.done?(st.right?pick(['ถูกต้อง! เก่งมาก <b>น้องนาย</b>','เยี่ยมไปเลย! คิดได้ถูกต้อง','ใช่แล้ว! สุดยอดเลยน้องนาย']):'ไม่เป็นไรนะ <b>น้องนาย</b> มาดูวิธีคิดด้วยกัน'):(Q.p?'อ่านเรื่องให้จบก่อน แล้วค่อยตอบนะ':Q.inp?'ข้อนี้ <b>เขียนตอบ</b> พิมพ์ตัวเลขคำตอบได้เลย':pick(['ค่อยๆ อ่านโจทย์ให้จบนะ น้องนาย','อ่านทุกตัวเลือกก่อนตอบนะ','คิดทีละขั้น น้องนายทำได้!']));
  if(st.done&&!st.fbTxt)st.fbTxt=fb;h+=stage(st.done?(st.right?'yay':'hmm'):'hi',st.done?st.fbTxt:fb);
  h+='<div class="panel">';if(!st.done&&S.tm)h+='<div class="tmr"><span class="tn"></span><div class="tb"><i></i></div></div>';
@@ -468,6 +555,16 @@ V.result=()=>{const n=st.qs.length,p=st.ok/n,sN=p>=.8?3:p>=.6?2:p>=.4?1:0;const 
  const bad=st.qs.map((q,i)=>[q,i]).filter(([q,i])=>!st.res[i]);
  if(bad.length)h+='<div class="panel"><h2>ข้อที่ควรทบทวน</h2>'+bad.map(([q])=>`<div class="rv"><span class="qtag">${q.t}</span><div>${q.p?'(จากเรื่อง '+PS[q.p].t+') ':''}${rt(q.q)}</div><div style="color:#0b5b3f"><b>✓ ${rt(q.o[0])}</b></div><div class="muted">${rt(q.e)}</div></div>`).join('')+'</div>';
  return h+`<div class="row"><button class="go" data-a="again">เล่นอีกรอบ ↻</button><button class="gh" data-a="go" data-v="home">หน้าแรก</button></div>`};
+V.voice=()=>{const tv=thVoices();let h=`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="go" data-v="home">← หน้าแรก</button></div>`+stage('yay','เลือกเสียงของเราได้เลย! กด <b>ลองฟัง</b> แล้วเลือกแบบที่ชอบที่สุด')+'<div class="panel"><h2>เสียงของบิต</h2>';
+  h+='<h4>แบบเสียง</h4><div class="opts">'+Object.entries(PRE).map(([k,[n]])=>`<button class="opt ${(S.vp||'n')===k?'good':''}" data-a="vp" data-v="${k}">${n}</button>`).join('')+'</div>';
+  const E=eng();h+='<h4>ใช้เสียงจาก</h4><div class="opts"><button class="opt '+(E==='gt'?'good':'')+'" data-a="eng" data-v="gt">เสียงไทยชัด (แนะนำ)</button>'+(ttsC?'<button class="opt '+(E==='claude'?'good':'')+'" data-a="eng" data-v="claude">เสียงของ Claude</button>':'')+'<button class="opt '+(E==='device'?'good':'')+'" data-a="eng" data-v="device">เสียงในเครื่องนี้</button></div>';
+  if(E==='gt')h+='<p class="muted">เสียงไทยชัดแบบเดียวกับเกมตำรวจไซเบอร์ ต้องต่ออินเทอร์เน็ต ถ้าเน็ตหลุดจะสลับไปใช้เสียงในเครื่องให้เอง</p>'+(gtBad?'<p class="muted">ตอนนี้เสียงไทยชัดเล่นไม่ได้ เลยใช้เสียงสำรองอยู่ ลองเปิดหน้าใหม่อีกครั้ง</p>':'');
+  if(E==='claude')h+='<h4>เสียง Claude</h4><div class="opts"><button class="opt '+(!CV[S.cv]?'good':'')+'" data-a="cv" data-v="">อัตโนมัติ</button>'+Object.entries(CV).map(([k,n])=>`<button class="opt ${S.cv===k?'good':''}" data-a="cv" data-v="${k}">${n}</button>`).join('')+'</div><p class="muted">เสียง Claude ปรับความแหลมไม่ได้ ใช้ได้แค่ความเร็ว</p>';
+  if(E==='device'){h+='<h4>เสียงไทยในเครื่องนี้</h4>';
+    h+=tv.length?'<div class="opts"><button class="opt '+(!S.vname?'good':'')+'" data-a="vn" data-v="">อัตโนมัติ (เลือกให้)</button>'+tv.map(v=>`<button class="opt ${S.vname===v.name?'good':''}" data-a="vn" data-v="${esc(v.name)}">${esc(v.name)}</button>`).join('')+'</div>':'<p class="muted">ไม่พบเสียงภาษาไทยในเครื่องนี้ หรือกำลังโหลด</p>';
+    h+='<p class="muted">อยากได้เสียงเพิ่ม: iPhone ไปที่ การตั้งค่า → การช่วยการเข้าถึง → เนื้อหาที่พูด → เสียง → ไทย แล้วดาวน์โหลดเสียงเพิ่ม · Android ติดตั้ง Speech Services by Google แล้วโหลดเสียงไทย</p>'}
+  h+=`<div class="row"><button class="go" data-a="vtry">🔊 ลองฟัง</button></div>`;
+  return h+'</div>'};
 V.parent=()=>{const rows=Object.entries(S.stat).map(([t,[a,b]])=>[t,a,b]).sort((x,y)=>x[1]/x[2]-y[1]/y[2]);
  let h=`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="go" data-v="home">← หน้าแรก</button></div><div class="panel"><h2>มุมพ่อแม่</h2>
  <p>เกมนี้ทำตามกรอบการประเมิน NT ป.3 ของ สพฐ. (ความสามารถด้านภาษาไทยและด้านคณิตศาสตร์ ตามหลักสูตรแกนกลางฯ 2551 ฉบับปรับปรุง 2560) ข้อสอบจริงส่วนใหญ่เป็นแบบเลือกตอบ 4 ตัวเลือก และคณิตศาสตร์มีแบบเขียนตอบตัวเลขด้วย เกมจึงมีข้อเขียนตอบปนมาบางข้อ</p>
@@ -483,10 +580,10 @@ function begin(mode,qs){if(!qs.length)return;countdown(()=>{go('quiz',{mode,qs,i
 function qText(Q){return plain(Q.q)+(Q.inp?' . ตอบเป็นตัวเลข':' . '+Q.view.map((o,i)=>KK[i]+' . '+plain(o.v)).join(' . '))}
 function readQ(){const Q=st.qs&&st.qs[st.i];if(Q)say(qText(Q))}
 function answer(right,pickIdx,typed){const Q=st.qs[st.i];tmStop();st.done=1;st.right=right;st.pick=pickIdx;st.typed=typed;st.res[st.i]=right;
- const k=Q.s==='th'?'th':'ma';if(!Q.rv){const h=sKey(Q);if(!S.seen[k].includes(h)){S.seen[k].push(h);if(S.seen[k].length>800)S.seen[k].shift()}}
+ const k=Q.s==='th'?'th':'ma';if(!Q.rv){const h=sKey(Q);[k].concat(st.mode==='mock'?['m'+k]:[]).forEach(kk=>{const a=S.seen[kk]||(S.seen[kk]=[]);if(!a.includes(h)){a.push(h);if(a.length>800)a.shift()}})}
  const b=S.stat[Q.t]||(S.stat[Q.t]=[0,0]);b[1]++;
- if(right){b[0]++;st.ok++;sfx('good');S.wrong=S.wrong.filter(w=>sKey(w)!==sKey(Q))}
- else{sfx('bad');if(!S.wrong.some(w=>sKey(w)===sKey(Q))){const{view:_v,inp:_i,rv:_r,...keep}=Q;S.wrong.push(keep);S.wrong=S.wrong.slice(-60)}}
+ if(right){b[0]++;st.ok++;st.run=(st.run||0)+1;sfx('good');if(sndOn()){if(st.run%3===0){cheer(.15);confetti(10)}else clap(.12,1.2,.6)}S.wrong=S.wrong.filter(w=>sKey(w)!==sKey(Q))}
+ else{st.run=0;sfx('bad');if(!S.wrong.some(w=>sKey(w)===sKey(Q))){const{view:_v,inp:_i,rv:_r,...keep}=Q;S.wrong.push(keep);S.wrong=S.wrong.slice(-60)}}
  save();st.fbTxt=null;render();const c=Q.o[0];
  setTimeout(()=>say(right?plain(st.fbTxt):'ไม่เป็นไรนะ น้องนาย คำตอบที่ถูกคือ '+plain(c)+' . '+plain(Q.e)),250)}
 function finishSet(){const n=st.qs.length,p=st.ok/n,sN=p>=.8?3:p>=.6?2:p>=.4?1:0;S.plays=(S.plays||0)+1;
@@ -495,6 +592,8 @@ function finishSet(){const n=st.qs.length,p=st.ok/n,sN=p>=.8?3:p>=.6?2:p>=.4?1:0
 const H={
  go:e=>go(e.dataset.v),
  snd:()=>{S.snd=sndOn()?0:1;if(!S.snd)stopSay();save();hdr()},
+ mus:()=>{S.mus=musOn()?0:1;save();hdr();ac();musSync()},
+ vp:e=>{S.vp=e.dataset.v;save();render();say(SAMPLE)},eng:e=>{S.eng=e.dataset.v;gtBad=0;save();render();say(SAMPLE)},cv:e=>{S.cv=e.dataset.v;save();render();say(SAMPLE)},vn:e=>{S.vname=e.dataset.v;save();render();say(SAMPLE)},vtry:()=>say(SAMPLE),
  tm:()=>{S.tm=TMO[(TMO.indexOf(S.tm)+1)%TMO.length];save();hdr();if(view==='quiz'&&!st.done)render()},
  auto:()=>{S.auto=S.auto?0:1;save();hdr();if(S.auto&&view==='quiz'&&!st.done)readQ()},
  sayb:()=>{const b=app.querySelector('.bub');if(b)say(b.innerText.replace('🔊',''))},
@@ -502,7 +601,7 @@ const H={
  all:()=>{const T=TOPICS[st.sub];st.on=st.on.length===T.length?[]:T.slice();render()},
  tg:e=>{const t=TOPICS[st.sub][+e.dataset.v];st.on=st.on.includes(t)?st.on.filter(x=>x!==t):st.on.concat(t);render()},
  start:e=>{if(!st.on.length){sfx('bad');return}begin(st.sub,makeSet(st.sub,st.on,+e.dataset.v))},
- mock:()=>begin('mock',makeSet('th',TH_T,10).concat(makeSet('ma',MA_T,10))),
+ mock:()=>{S.mockN=(S.mockN||0)+1;save();begin('mock',makeSet('th',TH_T,10,'mth').concat(makeSet('ma',MA_T,10,'mma')))},
  rev:()=>{if(!S.wrong.length)return;begin('rev',shuf(S.wrong).slice(0,10).map(w=>{const x=prep(JSON.parse(JSON.stringify(w)));x.rv=1;return x}))},
  ans:e=>{if(st.done)return;const i=+e.dataset.v;answer(st.qs[st.i].view[i].c,i)},
  send:()=>{if(st.done)return;const el=$('#ans'),v=(el.value||'').replace(/[,\s]/g,'');if(!v){el.focus();return}const Q=st.qs[st.i];answer(+v===Q.n,-1,el.value)},
@@ -511,7 +610,7 @@ const H={
  readp:()=>{const Q=st.qs[st.i];if(Q&&Q.p)say(PS[Q.p].t+' . '+PS[Q.p].x)},
  quit:()=>go('home'),
  again:()=>{if(st.mode==='mock')H.mock();else if(st.mode==='rev')H.rev();else begin(st.mode,makeSet(st.mode,[...new Set(st.qs.map(q=>q.t))].length>1?TOPICS[st.mode].filter(t=>st.qs.some(q=>q.t===t))||TOPICS[st.mode]:[st.qs[0].t],st.qs.length))},
- reset:()=>{if(!st.ask){st.ask=1;render();return}S=Object.assign(S,{seen:{th:[],ma:[]},wrong:[],stat:{},best:{},plays:0});save();go('home')}
+ reset:()=>{if(!st.ask){st.ask=1;render();return}S=Object.assign(S,{seen:{th:[],ma:[]},wrong:[],stat:{},best:{},plays:0,mockN:0});save();go('home')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=H[b.dataset.a];if(f){if(!['ans','send','snd'].includes(b.dataset.a))sfx('tap');f(b)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans')H.send()});
