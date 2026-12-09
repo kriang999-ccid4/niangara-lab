@@ -89,6 +89,13 @@ table.pic td{font-size:24px;letter-spacing:2px}
 .dvw{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.dv{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px}
 .dvh{font-size:14px;font-weight:700;color:var(--mute)}
 pre.ld{margin:4px 0;font:600 22px/1.45 "Courier New",Menlo,Consolas,monospace;color:var(--ink)}pre.ld .ov{border-top:3px solid var(--ink);border-left:3px solid var(--ink);padding-left:2px;margin-left:-5px}pre.ld .ul{border-bottom:3px solid var(--ink)}pre.ld .qd{color:#d23c6c}pre.ld .nt{font:14px Mali,Tahoma,sans-serif;color:var(--mute)}
+.vt{border-collapse:collapse;font:600 24px/1.3 "Courier New",Menlo,monospace;margin:4px 0}.vt td{width:34px;text-align:center;padding:0 2px}
+.vt .ph td{font:11px Mali,Tahoma,sans-serif;color:var(--mute)}.vt .hp td{font-size:15px;color:#d23c6c;height:18px}.vt .sk{text-decoration:line-through;text-decoration-color:#d23c6c;color:var(--mute)}
+.vt .rs td{border-top:3px solid var(--ink);border-bottom:5px double var(--ink);color:#2459e6}.vt .op{color:#d23c6c}
+.zb{background:#fff;border:3px dashed #ff9f1c;border-radius:16px;padding:10px 12px;margin:10px 0}.zh{font-size:18px;font-weight:700;color:#c46a00}.zb p{margin:4px 0}
+.zs{display:flex;flex-wrap:wrap;gap:8px}.zst{background:#fff8e6;border-radius:12px;padding:6px 8px;flex:1 1 150px}.zl{font-size:13px;font-weight:700;color:#c46a00}.zt2{font-size:14px;line-height:1.45}
+.vt.zt{font-size:20px}.vt.zt td{width:28px}.vt .zc{background:#ffe0ea;color:#d23c6c;border-radius:6px}
+.zw{margin-top:8px;background:#ffe6e6;border-radius:12px;padding:8px 12px;font-size:16px}
 @media (max-width:560px){header h1{font-size:20px;flex-basis:100%}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bob,.cd span,.conf{animation:none}}
 </style>
@@ -108,8 +115,9 @@ const fmt=n=>Number(n).toLocaleString('en-US');
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='ntlab';
-let S={seen:{th:[],ma:[]},wrong:[],stat:{},best:{},snd:1,tm:90,auto:0,plays:0};
+let S={seen:{th:[],ma:[]},wrong:[],stat:{},best:{},snd:1,tm:'a',tmv:2,auto:0,plays:0};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(S,r);if(!S.seen||!S.seen.th)S.seen={th:[],ma:[]};if(!Array.isArray(S.wrong))S.wrong=[]}catch(e){}
+if(S.tmv!==2){S.tm='a';S.tmv=2}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ================= คลังข้อสอบภาษาไทย =================
@@ -307,6 +315,56 @@ function mulExplain(a,b){const ds=String(a),parts=[];for(let i=0;i<ds.length;i++
  if(b<10)return SY(`${fmt(a)} × ${b} = □`)+'<div class="sub">แยกตัวตั้งตามหลัก แล้วคูณทีละส่วน:</div>'+STP([`แยก ${fmt(a)} = ${parts.map(fmt).join(' + ')}`].concat(parts.map(v=>`${fmt(v)} × ${b} = ${fmt(v*b)}`),[`นำมาบวกกัน: (${parts.map(v=>fmt(v)+' × '+b).join(') + (')}) = ${parts.map(v=>fmt(v*b)).join(' + ')} = <b>${fmt(a*b)}</b>`]));
  const t=Math.floor(b/10)*10,o=b%10;return SY(`${a} × ${b} = (${a} × ${t}) + (${a} × ${o})`)+'<div class="sub">แยก '+b+' เป็น '+t+' + '+o+' แล้วคูณทีละส่วน:</div>'+STP([`${a} × ${t} = ${fmt(a*t)}`,`${a} × ${o} = ${fmt(a*o)}`,`นำมาบวกกัน: ${fmt(a*t)} + ${fmt(a*o)} = <b>${fmt(a*b)}</b>`])}
 
+
+const PNS=['หน่วย','สิบ','ร้อย','พัน','หมื่น','แสน','ล้าน'];
+const VTIP='<div class="rule">📏 <b>ตั้งแนวตั้งดีกว่าคิดแนวนอน</b> เขียนตัวเลขให้ <b>หลักตรงกัน</b> (หน่วยตรงหน่วย สิบตรงสิบ) แล้วคิดจาก <b>หลักหน่วย (ขวาสุด) ไปทางซ้าย</b> ทีละหลัก ถ้าคิดแนวนอน ตาจะมองหลักสลับกันได้ง่าย และลืมทดหรือลืมยืมบ่อย</div>';
+function colWork(a,b,op){const r=op==='+'?a+b:a-b,n=Math.max(String(a).length,String(b).length,String(r).length),A=String(a).padStart(n,' '),B=String(b).padStart(n,' ');
+ const steps=[],help=Array(n).fill(''),strike=Array(n).fill(false);
+ if(op==='+'){let c=0;for(let k=n-1;k>=0;k--){const pn=PNS[n-1-k];
+   if(A[k]===' '&&B[k]===' '){if(c)steps.push(`หลัก${pn}: มีตัวทดมา 1 → เขียน <b>1</b>`);continue}
+   const da=+A[k]||0,db=+B[k]||0,sm=da+db+c;
+   steps.push(`หลัก${pn}: ${da} + ${db}${c?' + 1 (ตัวทด)':''} = ${sm}`+(sm>=10?` → เขียน <b>${sm%10}</b> แล้ว <b>ทด 1</b> ไปหลัก${PNS[n-k]}`:` → เขียน <b>${sm}</b>`));
+   c=sm>=10?1:0;if(c&&k>0)help[k-1]='1'}}
+ else{let bin=0;for(let k=n-1;k>=0;k--){if(A[k]===' ')continue;const pn=PNS[n-1-k],da=+A[k],db=+B[k]||0;let cur=da-bin,bout=0;const p=[];
+   if(cur<0){p.push(`${da} ต้องให้หลักขวายืมไป 1 แต่ไม่มีให้ จึงยืม 1 จากหลัก${PNS[n-k]} มาก่อน (ได้ 10) ให้ยืมไป 1 เหลือ <b>9</b>`);cur=9;bout=1}
+   else{if(bin)p.push(`${da} ถูกหลักขวายืมไป 1 เหลือ <b>${cur}</b>`);
+    if(cur<db){p.push(`${cur} ลบ ${db} ไม่ได้ → <b>ยืม 1</b> จากหลัก${PNS[n-k]} มาเป็น 10 รวมเป็น <b>${cur+10}</b>`);cur+=10;bout=1}}
+   p.push(`${cur} − ${db} = <b>${cur-db}</b>`);steps.push(`หลัก${pn}: `+p.join(' → '));
+   if(cur!==da){help[k]=String(cur);strike[k]=true}bin=bout}}
+ return{n,A,B,R:String(r).padStart(n,' '),r,steps,help,strike}}
+function colTable(w,op){const td=(x,c)=>`<td${c?` class="${c}"`:''}>${x===' '?'':x}</td>`;let h='<table class="vt">';
+ h+='<tr class="ph"><td></td>'+[...Array(w.n)].map((_,k)=>td(PNS[w.n-1-k])).join('')+'</tr>';
+ h+='<tr class="hp"><td></td>'+w.help.map(x=>td(x)).join('')+'</tr>';
+ h+='<tr><td></td>'+w.A.split('').map((x,k)=>td(x,w.strike[k]?'sk':'')).join('')+'</tr>';
+ h+=`<tr class="bt"><td class="op">${op==='+'?'+':'−'}</td>`+w.B.split('').map(x=>td(x)).join('')+'</tr>';
+ h+='<tr class="rs"><td></td>'+w.R.split('').map(x=>td(x)).join('')+'</tr></table>';return h}
+
+/* ===== ลบยืมข้ามเลข 0 ===== */
+function zeroChain(a,b){const A=String(a).split('').map(Number),n=A.length,B=String(b).padStart(n,'0').split('').map(Number),st=A.slice(),stages=[],forgot=A.slice();let has=false;
+ for(let k=n-1;k>=0;k--){if(st[k]<B[k]){let j=k-1;while(j>=0&&st[j]===0)j--;if(j<0)break;if(j<k-1)has=true;
+   for(let m=j;m<k;m++){const fromZ=st[m]===0;st[m]-=1;st[m+1]+=10;
+    stages.push({d:st.slice(),ch:[m,m+1],t:m===j?`หลัก${PNS[n-1-m]} ให้ยืม 1 → <b>${A[m]}</b> เหลือ <b>${st[m]}</b> · หลัก${PNS[n-2-m]} ได้รับ 10 → กลายเป็น <b>${st[m+1]}</b>`:`หลัก${PNS[n-1-m]} ตอนนี้เป็น 10 แล้ว จึงให้หลัก${PNS[n-2-m]} ยืมต่อได้ 1 → 10 เหลือ <b>${st[m]}</b> · หลัก${PNS[n-2-m]} กลายเป็น <b>${st[m+1]}</b>`});
+    if(m>j)forgot[m]=10;else forgot[m]=st[m];forgot[m+1]=st[m+1]}}}
+ let wrong=0;for(let i=0;i<n;i++)wrong=wrong*10+((i===n-1?st[i]:forgot[i])-B[i]);
+ return{has,stages,A,B,st,wrong,n}}
+function zTable(d,ch,n,B){const td=(x,c)=>`<td${c?' class="'+c+'"':''}>${x}</td>`;return'<table class="vt zt"><tr class="ph"><td></td>'+[...Array(n)].map((_,k)=>td(PNS[n-1-k])).join('')+'</tr><tr><td></td>'+d.map((x,k)=>td(x,ch.includes(k)?'zc':'')).join('')+'</tr>'+(B?'<tr class="bt"><td class="op">−</td>'+B.map((x,k)=>td(k<n-String(+B.join('')).length?'':x)).join('')+'</tr>':'')+'</table>'}
+function zSteps(a,b){const z=zeroChain(a,b),o=[];for(let k=z.n-1;k>=0;k--){if(k<z.n-String(a).length)continue;const v=z.st[k];o.push(`หลัก${PNS[z.n-1-k]}: ${v!==z.A[k]?`${z.A[k]} กลายเป็น <b>${v}</b> แล้ว → `:''}${v} − ${z.B[k]} = <b>${v-z.B[k]}</b>`)}return o}
+function zeroBlock(a,b){const z=zeroChain(a,b);if(!z.has)return'';const r=a-b;
+ let h='<div class="zb"><div class="zh">🔍 ระวัง! ลบแบบ <b>ยืมข้ามเลข 0</b></div><p>หลักที่เป็น <b>0</b> ไม่มีอะไรให้ยืม ต้อง <b>เดินไปยืมหลักทางซ้ายที่ไม่ใช่ 0 ก่อน</b> แล้วส่งต่อมาทีละหลักเหมือนส่งของต่อกัน</p><div class="zs">';
+ h+='<div class="zst"><div class="zl">เริ่มต้น</div>'+zTable(z.A,[],z.n,z.B)+'</div>';
+ z.stages.forEach((g,i)=>{h+=`<div class="zst"><div class="zl">ขั้นที่ ${i+1}</div>`+zTable(g.d,g.ch,z.n)+`<div class="zt2">${g.t}</div></div>`});
+ h+='</div>';
+ if(z.wrong!==r&&z.wrong>0)h+=`<div class="zw">❌ <b>ข้อผิดที่พบบ่อย: ตอบ ${fmt(z.wrong)}</b><br>เกิดจากลืมว่า 0 ที่กลายเป็น 10 แล้ว <b>ได้ให้หลักขวายืมไป 1</b> จึงต้องเหลือ <b>9</b> ไม่ใช่ 10<br>✅ จำง่ายๆ: <b>0 ที่อยู่ตรงกลางและถูกยืมผ่าน จะกลายเป็น 9 เสมอ</b> คำตอบที่ถูกจึงเป็น <b>${fmt(r)}</b></div>`;
+ return h+'</div>'}
+
+function colExplain(a,b,op,short){const w=colWork(a,b,op);
+ return(short?'':VTIP)+(short?'':SY(`${fmt(a)} ${op==='+'?'+':'−'} ${fmt(b)} = □`))+`<div class="dvw"><div class="dv"><div class="dvh">ตั้ง${op==='+'?'บวก':'ลบ'}แนวตั้ง ✏️ ${op==='+'?'(เลขเล็กสีชมพู = ตัวทด)':'(เลขเล็กสีชมพู = ค่าใหม่หลังยืม)'}</div>${colTable(w,op)}</div></div>`+
+ (op==='-'?zeroBlock(a,b):'')+'<div class="sub">'+(op==='-'&&zeroChain(a,b).has?'ยืมครบแล้ว ลบทีละหลัก เริ่มจากหลักหน่วย:':'คิดทีละหลัก เริ่มจากหลักหน่วย:')+'</div>'+STP(op==='-'&&zeroChain(a,b).has?zSteps(a,b):w.steps)+`<div class="ans">ได้ <b>${fmt(w.r)}</b></div>`+
+ (short?'':`<div class="chk">ตรวจคำตอบ: ${op==='+'?`${fmt(w.r)} − ${fmt(b)} = ${fmt(a)} ✓`:`${fmt(w.r)} + ${fmt(b)} = ${fmt(a)} ✓ (ลบแล้วบวกกลับต้องได้ตัวตั้ง)`}</div>`)}
+
+function mkZero(){for(;;){const t=R(0,5);let a;
+ if(t===0)a=R(1,9)*100;else if(t===1)a=R(1,9)*1000;else if(t===2)a=R(1,9)*1000+R(1,9);else if(t===3)a=R(1,9)*100+R(1,9);else if(t===4)a=R(1,9)*10000;else a=R(1,9)*10000+R(1,9)*100;
+ const b=R(Math.max(11,Math.floor(a/20)),a-1);if(zeroChain(a,b).has&&a-b>0)return{a,b}}}
 const MG={
 'จำนวนและค่าประจำหลัก':[
  ()=>{const d=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),n=+d.join(''),i=R(0,4),g=d[4-i],v=g*10**i;
@@ -325,13 +383,17 @@ const MG={
   return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${show.join(' , ')}</b>`,o:numOpts(ans,[ans+1,ans-1,ans+st,ans-st,ans+2]),n:ans,e:`เพิ่มขึ้นทีละ ${st}: ${fmt(s[h-1])} + ${st} = ${fmt(ans)}`}}],
 'บวก ลบ':[
  ()=>{const a=R(1200,49999),b=R(1200,39999),c=a+b,C=[`ห้องสมุดมีหนังสือ ${fmt(a)} เล่ม ได้รับบริจาคเพิ่มอีก ${fmt(b)} เล่ม ห้องสมุดมีหนังสือทั้งหมดกี่เล่ม`,`งานกีฬาวันแรกมีผู้ชม ${fmt(a)} คน วันที่สองมีผู้ชม ${fmt(b)} คน รวมสองวันมีผู้ชมกี่คน`,`<b class="seq">${fmt(a)} + ${fmt(b)} = □</b>`];
-  return{q:pick(C),o:numOpts(c,[c+10,c-10,c+100,c-100,c+1000,c-1000]),n:c,e:`${fmt(a)} + ${fmt(b)} = ${fmt(c)} (อย่าลืมทดเมื่อผลบวกเกิน 9)`}},
- ()=>{const a=R(10000,89999),b=R(1200,a-800),c=a-b,C=[`โรงงานผลิตขนม ${fmt(a)} ชิ้น ขายไปแล้ว ${fmt(b)} ชิ้น เหลือขนมกี่ชิ้น`,`คุณพ่อมีเงิน ${fmt(a)} บาท จ่ายค่าตู้เย็นไป ${fmt(b)} บาท เหลือเงินกี่บาท`,`<b class="seq">${fmt(a)} − ${fmt(b)} = □</b>`];
-  return{q:pick(C),o:numOpts(c,[c+10,c-10,c+100,c-100,c+1000,c-1000,a+b]),n:c,e:`${fmt(a)} − ${fmt(b)} = ${fmt(c)} (หลักไหนลบไม่ได้ ให้กระจายจากหลักทางซ้าย)`}},
+  return{q:pick(C),o:numOpts(c,[c+10,c-10,c+100,c-100,c+1000,c-1000]),n:c,e:colExplain(a,b,'+')}},
+ ()=>{let a=R(10000,89999),b=R(1200,a-800);if(Math.random()<.35){const z=mkZero();a=z.a;b=z.b}const c=a-b,C=[`โรงงานผลิตขนม ${fmt(a)} ชิ้น ขายไปแล้ว ${fmt(b)} ชิ้น เหลือขนมกี่ชิ้น`,`คุณพ่อมีเงิน ${fmt(a)} บาท จ่ายค่าตู้เย็นไป ${fmt(b)} บาท เหลือเงินกี่บาท`,`<b class="seq">${fmt(a)} − ${fmt(b)} = □</b>`];
+  return{q:pick(C),o:numOpts(c,[zeroChain(a,b).has?zeroChain(a,b).wrong:c+1,c+10,c-10,c+100,c-100,c+1000,c-1000,a+b]),n:c,e:colExplain(a,b,'-')}},
  ()=>{const t=R(0,1);let q,ans,e;
-  if(t===0){ans=R(100,5000);const b=R(100,5000),c=ans+b;q=`□ + ${fmt(b)} = ${fmt(c)}`;e=`□ = ${fmt(c)} − ${fmt(b)} = ${fmt(ans)}`}
-  else{const a=R(2000,9000);ans=R(100,a-100);const c=a-ans;q=`${fmt(a)} − □ = ${fmt(c)}`;e=`□ = ${fmt(a)} − ${fmt(c)} = ${fmt(ans)}`}
+  if(t===0){ans=R(100,5000);const b=R(100,5000),c=ans+b;q=`□ + ${fmt(b)} = ${fmt(c)}`;e=`<div class="sub">□ บวก ${fmt(b)} ได้ ${fmt(c)} ดังนั้นหาค่า □ จาก <b>${fmt(c)} − ${fmt(b)}</b> (ลบเป็นการทำกลับของบวก)</div>`+colExplain(c,b,'-')}
+  else{const a=R(2000,9000);ans=R(100,a-100);const c=a-ans;q=`${fmt(a)} − □ = ${fmt(c)}`;e=`<div class="sub">${fmt(a)} ลบ □ เหลือ ${fmt(c)} ดังนั้นหาค่า □ จาก <b>${fmt(a)} − ${fmt(c)}</b></div>`+colExplain(a,c,'-')}
   return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${q}</b>`,o:numOpts(ans,[ans+10,ans-10,ans+100,ans-100,ans+1,ans-1]),n:ans,e}}],
+'ลบยืมข้าม 0':[
+ ()=>{const {a,b}=mkZero(),c=a-b,z=zeroChain(a,b),C=[`<b class="seq">${fmt(a)} − ${fmt(b)} = □</b>`,`น้องนายมีเงิน ${fmt(a)} บาท ซื้อของไป ${fmt(b)} บาท เหลือเงินกี่บาท`,`เชือกยาว ${fmt(a)} เซนติเมตร ตัดไปใช้ ${fmt(b)} เซนติเมตร เหลือเชือกยาวกี่เซนติเมตร`,`โรงเรียนมีสมุด ${fmt(a)} เล่ม แจกนักเรียนไป ${fmt(b)} เล่ม เหลือสมุดกี่เล่ม`];
+  return{q:pick(C),o:numOpts(c,[z.wrong,c+10,c-10,c+100,a+b,c+1]),n:c,e:colExplain(a,b,'-')}},
+ ()=>{const {a,b}=mkZero(),c=a-b,z=zeroChain(a,b);return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${fmt(b)} + □ = ${fmt(a)}</b>`,o:numOpts(c,[z.wrong,c+10,c-10,c+100,c+1]),n:c,e:`<div class="sub">${fmt(b)} บวก □ ได้ ${fmt(a)} ดังนั้นหาค่า □ จาก <b>${fmt(a)} − ${fmt(b)}</b></div>`+colExplain(a,b,'-')}}],
 'คูณ หาร':[
  ()=>{const t=R(0,2);let a,b;if(t<2){a=R(12,999);b=R(2,9)}else{a=R(11,99);b=R(11,49)}const c=a*b;
   const C=t<2?[`<b class="seq">${fmt(a)} × ${b} = □</b>`,`พัดลมราคาเครื่องละ ${fmt(a)} บาท ซื้อ ${b} เครื่อง ต้องจ่ายเงินกี่บาท`]:[`<b class="seq">${a} × ${b} = □</b>`,`ห้องเรียนมีนักเรียนห้องละ ${b} คน มี ${a} ห้อง มีนักเรียนทั้งหมดกี่คน`];
@@ -345,7 +407,7 @@ const MG={
 'โจทย์ปัญหา 2 ขั้นตอน':[
  ()=>{const it=pick([['สมุด','เล่ม',R(8,25)],['ปากกา','ด้าม',R(5,15)],['ขนมปัง','ชิ้น',R(10,20)]]),x=R(2,6),p=it[2],y=pick([['ยางลบ',R(3,9)],['ไม้บรรทัด',R(5,12)],['นมกล่อง',R(10,15)]]),tot=x*p+y[1],pay=tot<100?100:500,ch=pay-tot;
   return{q:`น้องนายซื้อ${it[0]} ${x} ${it[1]} ราคา${it[1]}ละ ${p} บาท และซื้อ${y[0]}อีก ${y[1]} บาท จ่ายเงิน ${pay} บาท จะได้เงินทอนกี่บาท`,o:numOpts(ch,[tot,pay-x*p,ch+p,ch-p,ch+10,ch-y[1]]),n:ch,
-   e:SY(`${pay} − ((${x} × ${p}) + ${y[1]}) = □`)+ORD+STP([`วงเล็บในสุดก่อน: ค่า${it[0]} (${x} × ${p}) = <b>${x*p}</b> บาท`,`วงเล็บถัดมา: รวมค่าของ (${x*p} + ${y[1]}) = <b>${tot}</b> บาท`,`สุดท้ายลบ: เงินทอน ${pay} − ${tot} = <b>${ch}</b> บาท`])}},
+   e:SY(`${pay} − ((${x} × ${p}) + ${y[1]}) = □`)+ORD+STP([`วงเล็บในสุดก่อน: ค่า${it[0]} (${x} × ${p}) = <b>${x*p}</b> บาท`,`วงเล็บถัดมา: รวมค่าของ (${x*p} + ${y[1]}) = <b>${tot}</b> บาท`,`สุดท้ายลบ: เงินทอน ${pay} − ${tot} = <b>${ch}</b> บาท`])+'<div class="sub">ตั้งลบขั้นสุดท้ายแนวตั้ง:</div>'+colExplain(pay,tot,'-',1)}},
  ()=>{const per=pick([3,4,5,6,8,10]),bags=R(10,40),price=pick([10,15,20,25]),left=R(0,1)?R(2,5):0,tot=per*bags,sold=bags-left,m=sold*price;
   return{q:`ป้าขายส้ม ${tot} ผล แบ่งใส่ถุง ถุงละ ${per} ผล ขายถุงละ ${price} บาท ${left?`ขายไม่หมด เหลือ ${left} ถุง ป้าได้เงินกี่บาท`:'ถ้าขายหมดจะได้เงินกี่บาท'}`,o:numOpts(m,[bags*price,tot*price,m+price,m-price,tot+price,(bags+left)*price]),n:m,
    e:SY(left?`((${tot} ÷ ${per}) − ${left}) × ${price} = □`:`(${tot} ÷ ${per}) × ${price} = □`)+ORD+STP([`วงเล็บในสุดก่อน: จำนวนถุง (${tot} ÷ ${per}) = <b>${bags}</b> ถุง (วิธีหารดูด้านล่าง)`].concat(left?[`วงเล็บถัดมา: ถุงที่ขายได้ (${bags} − ${left}) = <b>${sold}</b> ถุง`]:[],[`สุดท้ายคูณ: เงินที่ได้ ${sold} × ${price} = <b>${fmt(m)}</b> บาท`]))+'<div class="sub">วิธีหาร '+tot+' ÷ '+per+':</div>'+STP(divWork(tot,per).steps)+'<div class="dvw">'+sdPre(tot,per)+ldPre(tot,per)+'</div>'}},
@@ -420,7 +482,7 @@ function makeSet(sub,topics,n,sk){sk=sk||sub;const out=[],used=new Set(),SN=S.se
   /* กระจายหัวข้อ: วนหยิบทีละหัวข้อ */
   const by={};shuf(fresh).forEach(x=>(by[x.t]=by[x.t]||[]).push(x));let ks=shuf(Object.keys(by));
   while(out.length<n&&ks.length){ks=ks.filter(k=>by[k].length);ks.forEach(k=>{if(out.length<n&&by[k].length)out.push(by[k].pop())})}
- }else{let ts=[];while(ts.length<n)ts=ts.concat(shuf(topics));ts.slice(0,n).forEach(t=>{let x;for(let i=0;i<6;i++){x=mkMath(t,sk);if(x&&!used.has(sKey(x)))break}used.add(sKey(x));out.push(x)})}
+ }else{let ts=[];const Z='ลบยืมข้าม 0';while(ts.length<n)ts=ts.concat(shuf(topics.concat(topics.includes(Z)&&topics.length>2?[Z]:[])));ts.slice(0,n).forEach(t=>{let x;for(let i=0;i<6;i++){x=mkMath(t,sk);if(x&&!used.has(sKey(x)))break}used.add(sKey(x));out.push(x)})}
  return shuf(out).map(x=>prep(x))}
 function prep(x,noInp){const o=x.o.map((v,i)=>({v,c:i===0}));x.view=shuf(o);x.inp=!noInp&&x.s==='ma'&&x.n!=null&&Math.random()<.25;return x}
 
@@ -542,12 +604,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()})
 function confetti(n){for(let i=0;i<n;i++){const z=document.createElement('div');z.className='conf';z.textContent=pick(['⭐','🎉','✨','🌟','🎊']);z.style.left=R(0,95)+'vw';z.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(z);setTimeout(()=>z.remove(),3500)}}
 
 /* ===== นับถอยหลังต่อข้อ ===== */
-const TMO=[90,60,120,0];let tmIv=0,tmEnd=0,tmOut=0,tmLast=0;
+const TMO=['a',60,90,120,180,0];let tmIv=0,tmEnd=0,tmOut=0,tmLast=0,curT=90;
+/* เวลาอัตโนมัติตามความยาก: เผื่อเวลาตั้งเลขในกระดาษ */
+const TT={'จำนวนและค่าประจำหลัก':90,'แบบรูปของจำนวน':90,'บวก ลบ':150,'ลบยืมข้าม 0':180,'คูณ หาร':180,'โจทย์ปัญหา 2 ขั้นตอน':240,'เงิน':150,'เวลา':150,'ความยาว น้ำหนัก ปริมาตร':150,'เศษส่วน':90,'รูปเรขาคณิต':90,'แผนภูมิรูปภาพ':120};
+function qTime(Q){if(S.tm!=='a')return+S.tm||0;if(Q.s==='th')return Q.p?120:60;let t=TT[Q.t]||150;const nums=(plain(Q.q).replace(/,/g,'').match(/\d+/g)||[]).map(Number),mx=Math.max(0,...nums);
+ if(mx>=10000)t+=30;if(/÷/.test(Q.q)&&mx>=1000)t+=60;if(/×/.test(Q.q)&&nums.filter(x=>x>=10).length>=2)t+=30;if(Q.inp)t+=30;return Math.min(t,300)}
+const mmss=n=>n>=60?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')} นาที`:`${n} วิ`;
 function tmStop(){clearInterval(tmIv);tmIv=0}
-function tmStart(){tmStop();tmOut=0;if(!S.tm)return;tmEnd=Date.now()+S.tm*1000;tmLast=S.tm;tmIv=setInterval(tmTick,200);tmTick()}
+function tmStart(){tmStop();tmOut=0;curT=st.qs?qTime(st.qs[st.i]):0;if(!curT)return;tmEnd=Date.now()+curT*1000;tmLast=curT;tmIv=setInterval(tmTick,200);tmTick()}
 function tmTick(){const b=app.querySelector('.tmr');if(!b){tmStop();return}const left=Math.max(0,tmEnd-Date.now()),n=Math.ceil(left/1000);
   if(n!==tmLast){tmLast=n;if(n>0&&n<=5&&sndOn())tone(n===1?1175:988,0,.08,'triangle',.08)}
-  b.classList.toggle('lo',n<=10);b.querySelector('.tb i').style.width=(left/(S.tm*10))+'%';b.querySelector('.tn').textContent=n?`⏱ ${n} วิ`:'หมดเวลา';
+  b.classList.toggle('lo',n<=10);b.querySelector('.tb i').style.width=(left/(curT*10))+'%';b.querySelector('.tn').textContent=n?`⏱ ${mmss(n)}`:'หมดเวลา';
   if(!left&&!tmOut){tmOut=1;tmStop();sfx('tmo');const bub=app.querySelector('.bub');if(bub){bub.lastChild.textContent=' หมดเวลาแล้ว ไม่เป็นไรนะ น้องนาย ค่อยๆ คิดแล้วตอบได้เลย';}st.slow=(st.slow||0)+1}}
 
 /* ===== หน้าต่างๆ ===== */
@@ -555,7 +622,7 @@ let view='home',st={};
 const V={};
 function go(v,o){stopSay();tmStop();view=v;st=o||{};render();window.scrollTo(0,0)}
 function render(){app.innerHTML=V[view]();hdr();if(view==='quiz'&&!st.done)tmStart()}
-function hdr(){$('#bm').classList.toggle('off',!musOn());const b=$('#bs');b.textContent=sndOn()?'🔊':'🔇';b.classList.toggle('off',!sndOn());$('#bt').textContent=S.tm?`⏱ ${S.tm} วิ`:'⏱ ปิด';const a=$('#ba');a.classList.toggle('off',!S.auto)}
+function hdr(){$('#bm').classList.toggle('off',!musOn());const b=$('#bs');b.textContent=sndOn()?'🔊':'🔇';b.classList.toggle('off',!sndOn());$('#bt').textContent=S.tm==='a'?'⏱ อัตโนมัติ':S.tm?`⏱ ${S.tm} วิ`:'⏱ ปิด';const a=$('#ba');a.classList.toggle('off',!S.auto)}
 const dayTo=d=>Math.ceil((new Date(d+'T08:00:00+07:00')-Date.now())/864e5);
 function examCard(){const d=dayTo('2026-12-11');
   if(d>0)return`<div class="exam"><div class="d">${d}<small>วัน</small></div><div>อีก ${d} วัน สอบ Pre NT (ศุกร์ 11 ธ.ค. 69)<br><span style="font-weight:400">แล้วสอบ NT จริงเดือน ก.พ. 70 · สู้ๆ นะน้องนาย!</span></div></div>`;
@@ -573,10 +640,10 @@ V.pick=()=>{const sub=st.sub,T=TOPICS[sub],on=st.on;return`<div class="row" styl
  stage('hi',`เลือกเรื่องที่อยากฝึก${subName[sub]}ได้เลย หรือฝึก <b>ทุกเรื่อง</b> ก็ได้นะ น้องนาย`)+
  `<div class="panel"><h2>${subName[sub]}</h2><p class="muted">แตะเพื่อเลือกหรือเอาออก (เลือกอย่างน้อย 1 เรื่อง)</p><div class="chips"><button class="chip ${on.length===T.length?'on':''}" data-a="all">ทุกเรื่อง</button>${T.map((t,i)=>`<button class="chip ${on.includes(t)?'on':''}" data-a="tg" data-v="${i}">${t}</button>`).join('')}</div>
  <div class="row"><button class="go" data-a="start" data-v="10">เริ่มฝึก 10 ข้อ ▶</button><button class="gh" data-a="start" data-v="5">ฝึกสั้น 5 ข้อ</button></div></div>`};
-V.quiz=()=>{const Q=st.qs[st.i],n=st.qs.length;let h=`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="quit">✕ ออก</button><span class="pill" style="flex:1;text-align:center">${subName[st.mode]}${st.mode==='mock'?' ชุดที่ '+(S.mockN||1):''} · ข้อ ${st.i+1}/${n}</span><span class="pill">⭐ ${st.ok}</span></div>`+bar(st.i,n);
- const fb=st.done?(st.right?pick(['ถูกต้อง! เก่งมาก <b>น้องนาย</b>','เยี่ยมไปเลย! คิดได้ถูกต้อง','ใช่แล้ว! สุดยอดเลยน้องนาย']):'ไม่เป็นไรนะ <b>น้องนาย</b> มาดูวิธีคิดด้วยกัน'):(Q.p?'อ่านเรื่องให้จบก่อน แล้วค่อยตอบนะ':Q.inp?'ข้อนี้ <b>เขียนตอบ</b> พิมพ์ตัวเลขคำตอบได้เลย':pick(['ค่อยๆ อ่านโจทย์ให้จบนะ น้องนาย','อ่านทุกตัวเลือกก่อนตอบนะ','คิดทีละขั้น น้องนายทำได้!']));
+V.quiz=()=>{const Q=st.qs[st.i],n=st.qs.length;let h=`<div class="row" style="margin:0 0 6px"><button class="pill" data-a="quit">✕ ออก</button><span class="pill" style="flex:1;text-align:center">${st.mode==='mock'?'สอบชุดที่ '+(S.mockN||1):subName[st.mode]} · ${st.i+1}/${n}</span><span class="pill">⭐ ${st.ok}</span></div>`+bar(st.i,n);
+ const fb=st.done?(st.right?pick(['ถูกต้อง! เก่งมาก <b>น้องนาย</b>','เยี่ยมไปเลย! คิดได้ถูกต้อง','ใช่แล้ว! สุดยอดเลยน้องนาย']):'ไม่เป็นไรนะ <b>น้องนาย</b> มาดูวิธีคิดด้วยกัน'):(Q.p?'อ่านเรื่องให้จบก่อน แล้วค่อยตอบนะ':Q.inp?'ข้อนี้ <b>เขียนตอบ</b> พิมพ์ตัวเลขคำตอบได้เลย':qTime(Q)>=150?`ข้อนี้ให้เวลา <b>${mmss(qTime(Q))}</b> หยิบกระดาษมา <b>ตั้งเลขแนวตั้ง</b> ก่อนตอบนะ`:pick(['ค่อยๆ อ่านโจทย์ให้จบนะ น้องนาย','อ่านทุกตัวเลือกก่อนตอบนะ','คิดทีละขั้น น้องนายทำได้!']));
  if(st.done&&!st.fbTxt)st.fbTxt=fb;h+=stage(st.done?(st.right?'yay':'hmm'):'hi',st.done?st.fbTxt:fb);
- h+='<div class="panel">';if(!st.done&&S.tm)h+='<div class="tmr"><span class="tn"></span><div class="tb"><i></i></div></div>';
+ h+='<div class="panel">';if(!st.done&&qTime(Q))h+='<div class="tmr"><span class="tn"></span><div class="tb"><i></i></div></div>';
  h+=`<span class="qtag">${Q.s==='th'?'ภาษาไทย':'คณิตศาสตร์'} · ${Q.t}</span>`;
  if(Q.p){const P=PS[Q.p];h+=`<div class="read"><h3>📖 ${P.t}</h3>${esc(P.x)}</div>`}
  h+=`<div class="q">${rt(Q.q)}</div>${Q.fig||''}`;
