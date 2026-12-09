@@ -96,6 +96,10 @@ pre.ld{margin:4px 0;font:600 22px/1.45 "Courier New",Menlo,Consolas,monospace;co
 .zs{display:flex;flex-wrap:wrap;gap:8px}.zst{background:#fff8e6;border-radius:12px;padding:6px 8px;flex:1 1 150px}.zl{font-size:13px;font-weight:700;color:#c46a00}.zt2{font-size:14px;line-height:1.45}
 .vt.zt{font-size:20px}.vt.zt td{width:28px}.vt .zc{background:#ffe0ea;color:#d23c6c;border-radius:6px}
 .zw{margin-top:8px;background:#ffe6e6;border-radius:12px;padding:8px 12px;font-size:16px}
+.ubox{background:#e6fff4;border:2px solid var(--mint);border-radius:12px;padding:6px 12px;margin:6px 0;font-size:17px}
+.mtb{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;font-size:14px;align-items:center}.mtb span{background:#f3f6ff;border-radius:8px;padding:1px 6px}.mtb span.on{background:#ffd23f;font-weight:700}
+.sdt{border-collapse:collapse;font:600 24px/1.2 "Courier New",Menlo,monospace;margin:4px 0}.sdt td{min-width:28px;text-align:center;padding:2px 2px}
+.sdt .dg{border-bottom:3px solid var(--ink)}.sdt .pr{padding:0}.sdt sup{color:#d23c6c;font-size:14px;margin-right:1px}.sdt .qr td{color:#d23c6c}
 @media (max-width:560px){header h1{font-size:20px;flex-basis:100%}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bob,.cd span,.conf{animation:none}}
 </style>
@@ -305,11 +309,23 @@ function ldPre(n,d){const w=divWork(n,d),s=w.s,ds=String(d),off=ds.length+2,L=[]
   L.push(lnH([[R2(off+r.i,pad),pad,'ul'],[off+s.length+2,'← '+(r.cur/d|0)+' × '+d,'nt']]));
   const last=k===w.rows.length-1,rs=last?String(r.r):String(r.r)+s[r.i+1];L.push(lnH([[R2(off+r.i+(last?0:1),rs),rs,''],...(last?[[off+s.length+2,'← เศษ','nt']]:[])]))});
  return'<div class="dv"><div class="dvh">ตั้งหารยาว ✏️</div><pre class="ld">'+L.join('\n')+'</pre></div>'}
-function sdPre(n,d){const w=divWork(n,d),s=w.s,ds=String(d),qs=String(w.q),off=ds.length+2;
- return`<div class="dv"><div class="dvh">ตั้งหารสั้น ✏️</div><pre class="ld">${lnH([[0,ds+' )',''],[off,s,'ul']])}\n${lnH([[off+s.length-qs.length,qs,'qd'],...(w.r?[[off+s.length+1,'เศษ '+w.r,'nt']]:[])])}</pre></div>`}
+function sdPre(n,d){const w=divWork(n,d),s=w.s,car=Array(s.length).fill(0),qd=Array(s.length).fill('');
+ w.rows.forEach((r,k)=>{qd[r.i]=String(r.cur/d|0);if(r.i<s.length-1&&r.r)car[r.i+1]=r.r});
+ let h='<div class="dv"><div class="dvh">ตั้งหารสั้น ✏️ (ตัวเล็กสีชมพู = เศษที่ส่งต่อ)</div><table class="sdt"><tr><td class="dd">'+d+'</td><td class="pr">)</td>'+s.split('').map((x,i)=>`<td class="dg">${car[i]?`<sup>${car[i]}</sup>`:''}${x}</td>`).join('')+'</tr>';
+ h+='<tr class="qr"><td></td><td></td>'+qd.map(x=>`<td>${x}</td>`).join('')+'</tr></table>'+(w.r?`<div class="dvh">เศษ ${w.r}</div>`:'')+'</div>';return h}
+function sdSteps(n,d){const w=divWork(n,d),s=w.s,o=[];let car=0;
+ if(w.rows[0].i>0)o.push(`เริ่มที่เลขซ้ายสุด <b>${s[0]}</b>: ${s[0]} น้อยกว่า ${d} แบ่งไม่ได้ → ใช้ ${s[0]} รวมกับเลขถัดไป อ่านเป็น <b>${s.slice(0,w.rows[0].i+1)}</b>`);
+ w.rows.forEach((r,k)=>{const qq=r.cur/d|0,nx=r.i<s.length-1?s[r.i+1]:null,note=k>0&&car?` (เลขตัวเล็ก ${car} กับเลข ${s[r.i]})`:'';let t;
+  if(qq)t=`ดู <b>${r.cur}</b>${note}: ท่องแม่ ${d} หาตัวที่ใกล้ ${r.cur} ที่สุดแต่ไม่เกิน → ${d} × ${qq} = ${r.p} → เขียน <b>${qq}</b> ไว้ใต้เส้น`+(r.r?(nx!==null?` · เหลือเศษ <b>${r.r}</b> (${r.cur} − ${r.p}) → เขียน ${r.r} ตัวเล็กๆ ไว้หน้าเลข ${nx} จะอ่านรวมเป็น <b>${r.r}${nx}</b>`:` · เหลือเศษ <b>${r.r}</b> เป็นเศษสุดท้าย`):' · ไม่เหลือเศษ 👍');
+  else t=`ดู <b>${r.cur}</b>${note}: ${r.cur} น้อยกว่า ${d} แบ่งไม่ได้ → เขียน <b>0</b> ไว้ใต้เส้น`+(nx!==null&&r.cur?` แล้วส่ง ${r.cur} ไปเขียนตัวเล็กหน้าเลข ${nx} อ่านเป็น <b>${r.cur}${nx}</b>`:'');
+  o.push(t);car=r.r});return o}
+const multRow=(n,d)=>{const used=new Set(divWork(n,d).rows.map(r=>r.cur/d|0));return`<div class="mtb">ท่องแม่ ${d}: `+[1,2,3,4,5,6,7,8,9].map(k=>`<span class="${used.has(k)?'on':''}">${d}×${k}=${d*k}</span>`).join('')+'</div>'};
+function divBody(n,d){const w=divWork(n,d);
+ return'<div class="sub">วิธีที่ 1 หารสั้น (หารทีละหลัก จากซ้ายไปขวา)</div><div class="rule">💡 หารสั้นเหมือน <b>แบ่งขนมให้เพื่อน '+d+' คนเท่าๆ กัน</b> ทีละหลัก ถ้าแบ่งแล้วมีเหลือ (เศษ) ให้ส่งเศษไปรวมกับหลักถัดไปทางขวา</div>'+multRow(n,d)+STP(sdSteps(n,d))+'<div class="dvw">'+sdPre(n,d)+'</div>'+
+ '<div class="sub">วิธีที่ 2 หารยาว (เขียนทุกขั้น: หาร → คูณ → ลบ → ดึงลง)</div>'+STP(w.steps)+'<div class="dvw">'+ldPre(n,d)+'</div>'}
 function divExplain(n,d,unit){const w=divWork(n,d);
- return SY(`${fmt(n)} ÷ ${d} = □`)+'<div class="sub">หารทีละหลัก จากซ้ายไปขวา:</div>'+STP(w.steps)+
-  `<div class="ans">ได้ผลหาร <b>${fmt(w.q)}</b>${w.r?` เศษ <b>${w.r}</b>`:''}${unit||''}</div>`+'<div class="dvw">'+sdPre(n,d)+ldPre(n,d)+'</div>'+
+ return SY(`${fmt(n)} ÷ ${d} = □`)+divBody(n,d)+
+  `<div class="ans">ได้ผลหาร <b>${fmt(w.q)}</b>${w.r?` เศษ <b>${w.r}</b>`:''}${unit||''}</div>`+
   `<div class="chk">ตรวจคำตอบ: (${fmt(w.q)} × ${d})${w.r?' + '+w.r:''} = ${fmt(n)} ✓</div>`}
 function mulExplain(a,b){const ds=String(a),parts=[];for(let i=0;i<ds.length;i++){const v=+ds[i]*10**(ds.length-1-i);if(v)parts.push(v)}
  if(b<10)return SY(`${fmt(a)} × ${b} = □`)+'<div class="sub">แยกตัวตั้งตามหลัก แล้วคูณทีละส่วน:</div>'+STP([`แยก ${fmt(a)} = ${parts.map(fmt).join(' + ')}`].concat(parts.map(v=>`${fmt(v)} × ${b} = ${fmt(v*b)}`),[`นำมาบวกกัน: (${parts.map(v=>fmt(v)+' × '+b).join(') + (')}) = ${parts.map(v=>fmt(v*b)).join(' + ')} = <b>${fmt(a*b)}</b>`]));
@@ -365,6 +381,19 @@ function colExplain(a,b,op,short){const w=colWork(a,b,op);
 function mkZero(){for(;;){const t=R(0,5);let a;
  if(t===0)a=R(1,9)*100;else if(t===1)a=R(1,9)*1000;else if(t===2)a=R(1,9)*1000+R(1,9);else if(t===3)a=R(1,9)*100+R(1,9);else if(t===4)a=R(1,9)*10000;else a=R(1,9)*10000+R(1,9)*100;
  const b=R(Math.max(11,Math.floor(a/20)),a-1);if(zeroChain(a,b).has&&a-b>0)return{a,b}}}
+
+const MU={len:['เมตร','เซนติเมตร',100],mm:['เซนติเมตร','มิลลิเมตร',10],wt:['กิโลกรัม','กรัม',1000],vol:['ลิตร','มิลลิลิตร',1000]};
+const fu=(x,u)=>{const[B,Sm,k]=MU[u],b=Math.floor(x/k),r=x%k;return b?`${fmt(b)} ${B}`+(r?` ${r} ${Sm}`:''):`${r} ${Sm}`};
+const ubox=u=>{const[B,Sm,k]=MU[u];return`<div class="ubox">📐 จำให้ขึ้นใจ: <b>1 ${B} = ${fmt(k)} ${Sm}</b></div>`};
+function convSteps(x,u){const[B,Sm,k]=MU[u],b=Math.floor(x/k),r=x%k;if(!b)return`${r} ${Sm} เป็นหน่วย${Sm}อยู่แล้ว`;
+ return`${fu(x,u)} → ${b} ${B} = ${b} × ${fmt(k)} = <b>${fmt(b*k)}</b> ${Sm}`+(r?` แล้วบวกอีก ${r} ${Sm}: ${fmt(b*k)} + ${r} = <b>${fmt(x)}</b> ${Sm}`:'')}
+function measConv(x,u){const[B,Sm,k]=MU[u],b=Math.floor(x/k),r=x%k;
+ return ubox(u)+SY(`(${b} × ${fmt(k)}) + ${r} = □`)+STP([`เปลี่ยน ${b} ${B} เป็น${Sm}: ${b} × ${fmt(k)} = <b>${fmt(b*k)}</b> ${Sm} (${B}ละ ${fmt(k)} มี ${b} ${B})`,`นำ${Sm}ที่มีอยู่แล้วมาบวก: ${fmt(b*k)} + ${r} = <b>${fmt(x)}</b> ${Sm}`])}
+function measOp(x,y,op,u){const[B,Sm,k]=MU[u],z=op==='+'?x+y:x-y,zb=Math.floor(z/k),zr=z%k;
+ return ubox(u)+'<div class="rule">💡 วิธีง่าย: <b>เปลี่ยนให้เป็นหน่วยเดียวกันก่อน</b> (เป็น'+Sm+'ทั้งหมด) → แล้วค่อย<b>ตั้ง'+(op==='+'?'บวก':'ลบ')+'แนวตั้ง</b> → สุดท้าย<b>เปลี่ยนกลับ</b>เป็น'+B+'กับ'+Sm+'</div>'+
+ STP([`ขั้นที่ 1 เปลี่ยนจำนวนแรกเป็น${Sm}: `+convSteps(x,u),`ขั้นที่ 2 เปลี่ยนจำนวนที่สองเป็น${Sm}: `+convSteps(y,u),`ขั้นที่ 3 ตั้ง${op==='+'?'บวก':'ลบ'}: ${fmt(x)} ${op==='+'?'+':'−'} ${fmt(y)} = <b>${fmt(z)}</b> ${Sm} (ดูวิธีตั้งด้านล่าง)`,
+  `ขั้นที่ 4 เปลี่ยนกลับ: ${fmt(z)} ${Sm} มี ${fmt(k)} อยู่ ${zb} ชุด (${zb} × ${fmt(k)} = ${fmt(zb*k)}) เหลือ ${zr} → ได้ <b>${fu(z,u)}</b>`])+colExplain(x,y,op==='+'?'+':'-',1)}
+
 const MG={
 'จำนวนและค่าประจำหลัก':[
  ()=>{const d=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),n=+d.join(''),i=R(0,4),g=d[4-i],v=g*10**i;
@@ -410,7 +439,7 @@ const MG={
    e:SY(`${pay} − ((${x} × ${p}) + ${y[1]}) = □`)+ORD+STP([`วงเล็บในสุดก่อน: ค่า${it[0]} (${x} × ${p}) = <b>${x*p}</b> บาท`,`วงเล็บถัดมา: รวมค่าของ (${x*p} + ${y[1]}) = <b>${tot}</b> บาท`,`สุดท้ายลบ: เงินทอน ${pay} − ${tot} = <b>${ch}</b> บาท`])+'<div class="sub">ตั้งลบขั้นสุดท้ายแนวตั้ง:</div>'+colExplain(pay,tot,'-',1)}},
  ()=>{const per=pick([3,4,5,6,8,10]),bags=R(10,40),price=pick([10,15,20,25]),left=R(0,1)?R(2,5):0,tot=per*bags,sold=bags-left,m=sold*price;
   return{q:`ป้าขายส้ม ${tot} ผล แบ่งใส่ถุง ถุงละ ${per} ผล ขายถุงละ ${price} บาท ${left?`ขายไม่หมด เหลือ ${left} ถุง ป้าได้เงินกี่บาท`:'ถ้าขายหมดจะได้เงินกี่บาท'}`,o:numOpts(m,[bags*price,tot*price,m+price,m-price,tot+price,(bags+left)*price]),n:m,
-   e:SY(left?`((${tot} ÷ ${per}) − ${left}) × ${price} = □`:`(${tot} ÷ ${per}) × ${price} = □`)+ORD+STP([`วงเล็บในสุดก่อน: จำนวนถุง (${tot} ÷ ${per}) = <b>${bags}</b> ถุง (วิธีหารดูด้านล่าง)`].concat(left?[`วงเล็บถัดมา: ถุงที่ขายได้ (${bags} − ${left}) = <b>${sold}</b> ถุง`]:[],[`สุดท้ายคูณ: เงินที่ได้ ${sold} × ${price} = <b>${fmt(m)}</b> บาท`]))+'<div class="sub">วิธีหาร '+tot+' ÷ '+per+':</div>'+STP(divWork(tot,per).steps)+'<div class="dvw">'+sdPre(tot,per)+ldPre(tot,per)+'</div>'}},
+   e:SY(left?`((${tot} ÷ ${per}) − ${left}) × ${price} = □`:`(${tot} ÷ ${per}) × ${price} = □`)+ORD+STP([`วงเล็บในสุดก่อน: จำนวนถุง (${tot} ÷ ${per}) = <b>${bags}</b> ถุง (วิธีหารดูด้านล่าง)`].concat(left?[`วงเล็บถัดมา: ถุงที่ขายได้ (${bags} − ${left}) = <b>${sold}</b> ถุง`]:[],[`สุดท้ายคูณ: เงินที่ได้ ${sold} × ${price} = <b>${fmt(m)}</b> บาท`]))+'<div class="sub">วิธีหาร '+tot+' ÷ '+per+':</div>'+divBody(tot,per)}},
  ()=>{const a=R(120,480),k=R(2,4),b=a*k,more=R(0,1);const c=more?a+b:b-a;
   return{q:`น้องนายเก็บเงินได้ ${a} บาท พี่เก็บได้เป็น ${k} เท่าของน้องนาย ${more?'ทั้งสองคนเก็บเงินได้รวมกันกี่บาท':'พี่เก็บได้มากกว่าน้องนายกี่บาท'}`,o:numOpts(c,[b,a+k,c+a,c-a,a*k+k]),n:c,
    e:SY(more?`${a} + (${a} × ${k}) = □`:`(${a} × ${k}) − ${a} = □`)+ORD+STP([`ในวงเล็บก่อน: เงินของพี่ (${a} × ${k}) = <b>${fmt(b)}</b> บาท`,more?`แล้วบวก: ${a} + ${fmt(b)} = <b>${fmt(c)}</b> บาท`:`แล้วลบ: ${fmt(b)} − ${a} = <b>${fmt(c)}</b> บาท`])}}],
@@ -429,13 +458,15 @@ const MG={
   return{q:`วันนี้เป็นวัน${DAYS[s]} อีก ${n} วันจะเป็นวันอะไร`,o:optsS('วัน'+a,shuf(DAYS).map(x=>'วัน'+x)),e:`1 สัปดาห์มี 7 วัน ทุก 7 วันจะวนกลับมาวันเดิม: ${n} วัน = ${Math.floor(n/7)} สัปดาห์ กับอีก ${n%7} วัน จึงเป็นวัน${a}`}},
  ()=>{const h=R(1,3),m=pick([10,15,20,30,40,45]),t=h*60+m;return{q:`${h} ชั่วโมง ${m} นาที เท่ากับกี่นาที`,o:numOpts(t,[h*100+m,h+m,t+10,t-10,h*60]),n:t,e:SY(`(${h} × 60) + ${m} = □`)+ORD+STP([`1 ชั่วโมง = 60 นาที ในวงเล็บก่อน: ${h} × 60 = <b>${h*60}</b> นาที`,`แล้วบวก: ${h*60} + ${m} = <b>${t}</b> นาที`])}}],
 'ความยาว น้ำหนัก ปริมาตร':[
- ()=>{const m=R(1,9),c=R(5,95),a=m*100+c;return{q:`ริบบิ้นยาว ${m} เมตร ${c} เซนติเมตร คิดเป็นกี่เซนติเมตร`,o:numOpts(a,[m*10+c,m*1000+c,a+10,a-10,m+c]),n:a,e:SY(`(${m} × 100) + ${c} = □`)+STP([`1 เมตร = 100 เซนติเมตร ในวงเล็บก่อน: ${m} × 100 = <b>${m*100}</b>`,`แล้วบวก: ${m*100} + ${c} = <b>${a}</b> เซนติเมตร`])}},
- ()=>{const c=R(3,25),mm=R(1,9),a=c*10+mm;return{q:`ดินสอยาว ${c} เซนติเมตร ${mm} มิลลิเมตร คิดเป็นกี่มิลลิเมตร`,o:numOpts(a,[c*100+mm,c+mm,a+10,a-1]),n:a,e:SY(`(${c} × 10) + ${mm} = □`)+STP([`1 เซนติเมตร = 10 มิลลิเมตร ในวงเล็บก่อน: ${c} × 10 = <b>${c*10}</b>`,`แล้วบวก: ${c*10} + ${mm} = <b>${a}</b> มิลลิเมตร`])}},
+ ()=>{const x=R(1,4)*1000+R(1,19)*50,y=R(1,3)*1000+R(1,19)*50,z=x+y;return{q:`ส้มหนัก ${fu(x,'wt')} มังคุดหนัก ${fu(y,'wt')} รวมหนักเท่าใด`,o:optsS(fu(z,'wt'),[fu(z+1000,'wt'),fu(z-1000,'wt'),fu(z+100,'wt'),fu(Math.floor(x/1000)*1000+Math.floor(y/1000)*1000+((x%1000+y%1000)%1000),'wt'),fu(z-50,'wt')]),e:measOp(x,y,'+','wt')}},
+ ()=>{const x=R(2,5)*1000+R(0,3)*100,y=R(1,Math.floor(x/1000)-1)*1000+R(5,9)*50,z=x-y;return{q:`มีน้ำ ${fu(x,'vol')} ใช้ไป ${fu(y,'vol')} เหลือน้ำเท่าใด`,o:optsS(fu(z,'vol'),[fu(z+1000,'vol'),fu(z+100,'vol'),fu(Math.abs((Math.floor(x/1000)-Math.floor(y/1000))*1000+Math.abs(x%1000-y%1000)),'vol'),fu(z+50,'vol')]),e:measOp(x,y,'-','vol')}},
+ ()=>{const m=R(1,9),c=R(5,95),a=m*100+c;return{q:`ริบบิ้นยาว ${m} เมตร ${c} เซนติเมตร คิดเป็นกี่เซนติเมตร`,o:numOpts(a,[m*10+c,m*1000+c,a+10,a-10,m+c]),n:a,e:measConv(a,'len')}},
+ ()=>{const c=R(3,25),mm=R(1,9),a=c*10+mm;return{q:`ดินสอยาว ${c} เซนติเมตร ${mm} มิลลิเมตร คิดเป็นกี่มิลลิเมตร`,o:numOpts(a,[c*100+mm,c+mm,a+10,a-1]),n:a,e:measConv(a,'mm')}},
  ()=>{const L=R(3,8)*100+R(10,60),cut=R(1,Math.floor(L/100)-1)*100+R(L%100+5,95),left=L-cut,nv=(Math.floor(L/100)-Math.floor(cut/100))*100+Math.abs(L%100-cut%100);
-  return{q:`เชือกยาว ${mf(L)} ตัดไปใช้ ${mf(cut)} เหลือเชือกยาวเท่าใด`,o:optsS(mf(left),[mf(nv),mf(left+100),mf(left+10),mf(Math.max(5,left-10))]),e:`${L} − ${cut} = ${left} เซนติเมตร = ${mf(left)} (เซนติเมตรลบไม่ได้ ให้กระจาย 1 เมตร = 100 เซนติเมตร)`}},
- ()=>{const k=R(1,9),g=R(1,9)*100,a=k*1000+g;return{q:`แตงโมหนัก ${k} กิโลกรัม ${g} กรัม คิดเป็นกี่กรัม`,o:numOpts(a,[k*100+g,k*10000+g,a+100,a-100,k+g]),n:a,e:SY(`(${k} × 1,000) + ${g} = □`)+STP([`1 กิโลกรัม = 1,000 กรัม ในวงเล็บก่อน: ${k} × 1,000 = <b>${fmt(k*1000)}</b>`,`แล้วบวก: ${fmt(k*1000)} + ${g} = <b>${fmt(a)}</b> กรัม`])}},
- ()=>{const n=R(2,9),a=n*100;return{q:`คุณแม่ซื้อหมูสับ ${n} ขีด หมูสับหนักกี่กรัม`,o:numOpts(a,[n*10,n*1000,a+50,n]),n:a,e:`1 ขีด = 100 กรัม: ${n} × 100 = ${a} กรัม`}},
- ()=>{const L=R(1,5),cup=pick([100,200,250,500]),n=L*1000/cup;return{q:`น้ำผลไม้ ${L} ลิตร เทใส่แก้ว แก้วละ ${cup} มิลลิลิตร ได้กี่แก้ว`,o:numOpts(n,[n+1,n-1,n*2,Math.floor(n/2),n+2]),n,e:SY(`(${L} × 1,000) ÷ ${cup} = □`)+ORD+STP([`1 ลิตร = 1,000 มิลลิลิตร ในวงเล็บก่อน: ${L} × 1,000 = <b>${fmt(L*1000)}</b> มิลลิลิตร`,`แล้วหาร: ${fmt(L*1000)} ÷ ${cup} = <b>${n}</b> แก้ว (ลองนับ: ${cup} ทีละแก้ว ${n} ครั้ง = ${fmt(L*1000)})`])}}],
+  return{q:`เชือกยาว ${mf(L)} ตัดไปใช้ ${mf(cut)} เหลือเชือกยาวเท่าใด`,o:optsS(mf(left),[mf(nv),mf(left+100),mf(left+10),mf(Math.max(5,left-10))]),e:measOp(L,cut,'-','len')}},
+ ()=>{const k=R(1,9),g=R(1,9)*100,a=k*1000+g;return{q:`แตงโมหนัก ${k} กิโลกรัม ${g} กรัม คิดเป็นกี่กรัม`,o:numOpts(a,[k*100+g,k*10000+g,a+100,a-100,k+g]),n:a,e:measConv(a,'wt')}},
+ ()=>{const n=R(2,9),a=n*100;return{q:`คุณแม่ซื้อหมูสับ ${n} ขีด หมูสับหนักกี่กรัม`,o:numOpts(a,[n*10,n*1000,a+50,n]),n:a,e:`<div class="ubox">📐 จำให้ขึ้นใจ: <b>1 ขีด = 100 กรัม</b> และ <b>10 ขีด = 1 กิโลกรัม</b></div>`+SY(`${n} × 100 = □`)+STP([`ขีดละ 100 กรัม มี ${n} ขีด จึงคูณ: ${n} × 100 = <b>${a}</b> กรัม`])}},
+ ()=>{const L=R(1,5),cup=pick([100,200,250,500]),n=L*1000/cup;return{q:`น้ำผลไม้ ${L} ลิตร เทใส่แก้ว แก้วละ ${cup} มิลลิลิตร ได้กี่แก้ว`,o:numOpts(n,[n+1,n-1,n*2,Math.floor(n/2),n+2]),n,e:ubox('vol')+SY(`(${L} × 1,000) ÷ ${cup} = □`)+ORD+STP([`เปลี่ยนเป็นหน่วยเดียวกันก่อน (ในวงเล็บ): ${L} ลิตร = ${L} × 1,000 = <b>${fmt(L*1000)}</b> มิลลิลิตร`,`แล้วหาร: ${fmt(L*1000)} ÷ ${cup} = <b>${n}</b> แก้ว (ลองนับ: ${cup} ทีละแก้ว ${n} ครั้ง = ${fmt(L*1000)})`])}}],
 'เศษส่วน':[
  ()=>{const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a),s=a+b;return{q:`<b class="seq">${F(a,d)} + ${F(b,d)} = □</b>`,o:optsS(F(s,d),[F(s,d+d),F(s+1,d),F(Math.max(1,s-1),d),F(a*b,d)]),e:`ตัวส่วนเท่ากัน ให้บวกตัวเศษ ตัวส่วนคงเดิม: ${a} + ${b} = ${s} จึงได้ ${F(s,d)}`}},
  ()=>{const d=R(5,12),s=R(3,d-1),b=R(1,s-1),a=s-b;return{q:`<b class="seq">${F(s,d)} − ${F(b,d)} = □</b>`,o:optsS(F(a,d),[F(a+1,d),F(s+b,d),F(Math.max(1,a-1),d),F(a,d+1)]),e:`ตัวส่วนเท่ากัน ให้ลบตัวเศษ ตัวส่วนคงเดิม: ${s} − ${b} = ${a} จึงได้ ${F(a,d)}`}},
