@@ -106,6 +106,7 @@ pre.ld{margin:4px 0;font:600 22px/1.45 "Courier New",Menlo,Consolas,monospace;co
 .sdt.sm{font-size:21px}.sdf{flex-direction:column}.sdf .zst{flex:none}.sdt .hl{background:#ffe680;border-radius:6px}.sdt .hq{background:#cfe0ff;color:#2459e6;border-radius:6px;font-weight:700}.sdt sup.nc{background:#ffd0de;border-radius:4px;padding:0 2px}
 .hlx{background:#ffe680;border-radius:5px;padding:0 4px;font-weight:700}.hqx{background:#cfe0ff;color:#2459e6;border-radius:5px;padding:0 4px;font-weight:700}.ncx{background:#ffd0de;color:#d23c6c;border-radius:5px;padding:0 4px;font-weight:700}
 .ckw{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:8px 0}.ck{display:flex;flex-direction:column;align-items:center;font-size:14px;text-align:center}.clk{width:96px;height:96px}.arr{font-size:22px;text-align:center;color:#2459e6;width:74px;flex:none;line-height:1.2}.arr small{font-size:13px}
+.fbw{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:8px 0;max-width:360px}.fb{width:100%;height:auto}
 @media (max-width:560px){header h1{font-size:20px;flex-basis:100%}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bob,.cd span,.conf{animation:none}}
 </style>
@@ -128,6 +129,7 @@ const KEY='ntlab';
 let S={seen:{th:[],ma:[]},wrong:[],stat:{},best:{},snd:1,tm:'a',tmv:2,auto:0,plays:0};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(S,r);if(!S.seen||!S.seen.th)S.seen={th:[],ma:[]};if(!Array.isArray(S.wrong))S.wrong=[]}catch(e){}
 if(S.tmv!==2){S.tm='a';S.tmv=2}
+if((S.ev||0)<3){S.wrong=S.wrong.filter(w=>w.s==='th'||/class="(sx|sy|ubox)"/.test(w.e||''));S.ev=3}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ================= คลังข้อสอบภาษาไทย =================
@@ -446,22 +448,55 @@ function timeSub(s0,e0){const eh=Math.floor(e0/60),em=e0%60,sh=Math.floor(s0/60)
  if(br){const bad=(eh-sh)*100+em-sm;x+=`<div class="zw">❌ <b>ข้อผิดที่พบบ่อย:</b> คิดแบบเลขธรรมดา ${eh}${String(em).padStart(2,'0')} − ${sh}${String(sm).padStart(2,'0')} = ${bad} แล้วตอบ ${Math.floor(bad/100)?Math.floor(bad/100)+' ชั่วโมง ':''}${bad%100} นาที<br>ผิดเพราะ <b>1 ชั่วโมง = 60 นาที ไม่ใช่ 100</b> ตอนยืมต้องได้ 60 นาที</div>`}
  return x}
 
+
+/* ===== เฉลยละเอียด: หลัก การอ่าน เรียงลำดับ แบบรูป ปฏิทิน เศษส่วน เรขาคณิต ===== */
+const PBOX='<div class="ubox">🔢 จำให้ขึ้นใจ: นับหลักจาก <b>ขวาไปซ้าย</b> → หน่วย · สิบ · ร้อย · พัน · หมื่น<br>ค่าของเลขโดด = เลขนั้น × ค่าของหลัก (หน่วย=1 สิบ=10 ร้อย=100 พัน=1,000 หมื่น=10,000)</div>';
+function pTbl(nums,hl){const n=Math.max(...nums.map(x=>String(x).length));let h='<div class="dvw"><div class="dv"><div class="dvh">ตารางหลัก ✏️</div><table class="vt"><tr class="ph">'+[...Array(n)].map((_,k)=>`<td>${PNS[n-1-k]}</td>`).join('')+'</tr>';
+ nums.forEach(x=>{const t=String(x).padStart(n,' ');h+='<tr>'+t.split('').map((c,k)=>`<td class="${hl!=null&&n-1-k===hl?'zc':''}">${c.trim()}</td>`).join('')+'</tr>'});return h+'</table></div></div>'}
+function placeE(n,i,g){const v=g*10**i;return PBOX+pTbl([n],i)+STP([`เขียน ${fmt(n)} ลงตารางหลัก`,`เลข ${g} อยู่ในช่อง <b>หลัก${PN[i]}</b>`,`ค่าของหลัก${PN[i]} คือ ${fmt(10**i)} จึงได้ ${g} × ${fmt(10**i)} = <b>${fmt(v)}</b>`])}
+function wordsE(n){const s=String(n),parts=[],st=[];for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-1-i;if(d)parts.push(words(d*10**p).replace(/^หนึ่ง(?=สิบ)/,''))}
+ for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-1-i;st.push(d?`หลัก${PNS[p]}: อ่านว่า "${words(d*10**p)}" → เขียน <b>${d}</b>`:`หลัก${PNS[p]}: <b>ไม่ได้อ่านถึง</b> → ต้องเขียน <b>0</b> ไว้กันที่`)}
+ return PBOX+`<div class="sub">แยกคำอ่านทีละหลัก: ${parts.join(' | ')}</div>`+STP(st)+pTbl([n])+`<div class="ans">ได้ <b>${fmt(n)}</b></div><div class="zw">❌ ข้อผิดที่พบบ่อย: ลืมใส่ <b>0</b> ในหลักที่ไม่ได้อ่าน ทำให้ตัวเลขสั้นลงหรือหลักเลื่อน</div>`}
+function readE(n){const s=String(n),st=[];for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-1-i;st.push(d?`หลัก${PNS[p]} เลข ${d} อ่านว่า "<b>${words(d*10**p).replace(/^หนึ่ง(?=สิบ)/,'')}</b>"`+(p===0&&d===1&&s.length>1?' (หลักหน่วยเป็น 1 อ่านว่า เอ็ด)':p===1&&d===2?' (หลักสิบเป็น 2 อ่านว่า ยี่สิบ)':p===1&&d===1?' (หลักสิบเป็น 1 อ่านว่า สิบ)':''):`หลัก${PNS[p]} เป็น 0 → <b>ไม่ต้องอ่าน</b>`)}
+ return PBOX+pTbl([n])+STP(st)+`<div class="ans">อ่านต่อกัน: <b>${words(n)}</b></div>`}
+function expandE(n){const s=String(n),st=[];for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-1-i;st.push(d?`${fmt(d*10**p)} → เลข <b>${d}</b> อยู่หลัก${PNS[p]}`:`ไม่มีค่าของหลัก${PNS[p]} → ใส่ <b>0</b>`)}
+ return PBOX+STP(st)+pTbl([n])+`<div class="ans">อ่านจากตารางได้ <b>${fmt(n)}</b></div>`}
+function orderE(a,up){const asc=a.slice().sort((x,y)=>x-y),c=up?asc:asc.slice().reverse(),st=['ตั้งตัวเลขให้หลักตรงกันในตาราง แล้วเทียบ <b>จากหลักซ้ายสุด</b> ทีละหลัก'];
+ const S=a.map(String);let k=0;while(k<5&&new Set(S.map(x=>x[k])).size===1){st.push(`หลัก${PNS[4-k]}: ทุกจำนวนเป็น ${S[0][k]} เท่ากัน → ไปดูหลักถัดไป`);k++}
+ st.push(`หลัก${PNS[4-k]}: เลขต่างกัน ตัวไหนเลขมากกว่า จำนวนนั้นมากกว่า (ถ้าเท่ากันให้ดูหลักถัดไป)`);st.push(`เรียงจาก${up?'น้อยไปมาก':'มากไปน้อย'} ได้ <b>${c.map(fmt).join(' , ')}</b>`);
+ return pTbl(a)+STP(st)}
+function patE(s,st,dn,ans,hole){const seq=s.map(fmt);const chain=s.slice(1).map((x,i)=>`${fmt(s[i])} → ${fmt(x)} (${dn?'−':'+'}${st})`);
+ return SY(`${fmt(hole!=null?s[hole-1]:s[s.length-1])} ${dn?'−':'+'} ${st} = □`)+STP([`ดูว่าแต่ละจำนวนห่างกันเท่าไร: ${chain.slice(0,3).join(' , ')}`,`ทุกคู่${dn?'ลดลง':'เพิ่มขึ้น'}เท่ากันทีละ <b>${st}</b> → นี่คือกฎของแบบรูป`,`จำนวนที่หายไป = ${fmt(hole!=null?s[hole-1]:s[s.length-1])} ${dn?'−':'+'} ${st} = <b>${fmt(ans)}</b>`,`ตรวจ: ${fmt(ans)} ${dn?'−':'+'} ${st} ต้องได้จำนวนถัดไปพอดี ✓`])}
+function calE(s,n){const q=Math.floor(n/7),r=n%7,list=[];for(let i=1;i<=r;i++)list.push(DAYS[(s+i)%7]);
+ return'<div class="ubox">📅 จำให้ขึ้นใจ: <b>1 สัปดาห์ = 7 วัน</b> ครบทุก 7 วันจะกลับมาเป็นวันเดิม<br>อาทิตย์ → จันทร์ → อังคาร → พุธ → พฤหัสบดี → ศุกร์ → เสาร์ → อาทิตย์</div>'+SY(`${n} ÷ 7 = ${q} เศษ ${r}`)+
+ STP([`${n} วัน = ${q} สัปดาห์ กับอีก ${r} วัน (${q} × 7 = ${q*7}, ${n} − ${q*7} = ${r})`,`${q} สัปดาห์ผ่านไป ยังเป็น <b>วัน${DAYS[s]}</b> เหมือนเดิม`,r?`นับต่ออีก ${r} วัน: ${list.map((x,i)=>`${i+1}=${x}`).join(' , ')}`:'ไม่มีวันเหลือให้นับต่อ',`ตอบ <b>วัน${DAYS[(s+n)%7]}</b>`])}
+function fbar(a,d,col){const w=240/d;let g=`<svg viewBox="0 0 250 40" class="fb">`;for(let i=0;i<d;i++)g+=`<rect x="${5+i*w}" y="5" width="${w}" height="30" fill="${i<a?col:'#fff'}" stroke="#16213e" stroke-width="2"/>`;return g+'</svg>'}
+const FBOX='<div class="ubox">🍕 จำให้ขึ้นใจ: เศษส่วน <b>ตัวล่าง (ตัวส่วน)</b> = แบ่งทั้งหมดกี่ส่วนเท่าๆ กัน · <b>ตัวบน (ตัวเศษ)</b> = เอามากี่ส่วน</div>';
+function faddE(a,b,d,op){const r=op==='+'?a+b:a-b;return FBOX+SY(`${F(a,d)} ${op==='+'?'+':'−'} ${F(b,d)} = □`)+STP([`ตัวส่วนเป็น ${d} เหมือนกัน แปลว่าแบ่งเป็น ${d} ส่วนเท่ากันทั้งคู่ → <b>ตัวส่วนคงเดิม ${d}</b>`,`${op==='+'?'บวก':'ลบ'}แค่ตัวเศษ: ${a} ${op==='+'?'+':'−'} ${b} = <b>${r}</b>`,`ได้ <b>${F(r,d)}</b>`])+
+ `<div class="fbw"><div>${F(a,d)}</div>${fbar(a,d,'#ff5d8f')}<div>${op==='+'?'+':'−'} ${F(b,d)}</div>${fbar(b,d,'#2f6bff')}<div>= ${F(r,d)}</div>${fbar(r,d,'#20c997')}</div>`+
+ (op==='+'?`<div class="zw">❌ ข้อผิดที่พบบ่อย: บวกตัวส่วนด้วยได้ ${F(r,d+d)} ผิดเพราะชิ้นขนาดเท่าเดิม จำนวนส่วนทั้งหมดไม่ได้เพิ่ม</div>`:'')}
+function fpicE(k,d){return FBOX+STP([`นับช่องทั้งหมดได้ <b>${d}</b> ช่อง (ขนาดเท่ากัน) → ตัวส่วน = ${d}`,`นับช่องที่ระบายสีชมพูได้ <b>${k}</b> ช่อง → ตัวเศษ = ${k}`,`จึงเขียนได้ <b>${F(k,d)}</b> อ่านว่า เศษ ${k} ส่วน ${d}`])}
+function fcmpE(ns,d,big){const so=ns.slice().sort((x,y)=>x-y);return FBOX+STP([`ทุกตัวมีตัวส่วน ${d} เท่ากัน = ชิ้นขนาดเท่ากัน`,`ใครมีตัวเศษ${big?'มาก':'น้อย'}กว่า ก็ได้ชิ้น${big?'มาก':'น้อย'}กว่า`,`เรียงตัวเศษ: ${so.join(' < ')} → ตอบ <b>${F(big?so[so.length-1]:so[0],d)}</b>`])+'<div class="fbw">'+so.map(x=>`<div>${F(x,d)}</div>${fbar(x,d,'#ff9f1c')}`).join('')+'</div>'}
+const SHP={'สามเหลี่ยม':'มี 3 ด้าน 3 มุม','สี่เหลี่ยมจัตุรัส':'มี 4 ด้าน ยาวเท่ากันทุกด้าน (ดูเป็นสี่เหลี่ยมพอดี)','วงกลม':'กลม ไม่มีมุม ไม่มีด้านตรง','สี่เหลี่ยมผืนผ้า':'มี 4 ด้าน ด้านยาว 2 ด้าน ด้านสั้น 2 ด้าน (ดูยืดยาว)'};
+function shapeE(nm,a){return`<div class="ubox">🔷 จำลักษณะ: <b>รูป${nm}</b> ${SHP[nm]}</div>`+STP([`มองหารูปที่${SHP[nm]}`,`นับทีละแถวจากซ้ายไปขวา แล้วแตะนับทีละรูป ไม่ข้าม ไม่นับซ้ำ`,`ได้ทั้งหมด <b>${a}</b> รูป`])}
+function geoE(q,ans,why){const sym=/สมมาตร/.test(q);return(sym?'<div class="ubox">🪞 จำให้ขึ้นใจ: <b>แกนสมมาตร</b> = เส้นที่พับรูปแล้ว 2 ข้างทับกันสนิทพอดี วิธีหา: ลองพับในใจหลายๆ แนว (ตั้ง นอน เฉียง)</div>':/ทรง|กรวย/.test(q)||/ทรง|กรวย/.test(ans)?'<div class="ubox">📦 จำให้ขึ้นใจ: ทรงกลม=ลูกบอล · ทรงกระบอก=กระป๋อง · ทรงสี่เหลี่ยมมุมฉาก=กล่อง · กรวย=โคนไอศกรีม</div>':'')+STP([why,`ตอบ <b>${ans}</b>`])}
+
 const MG={
 'จำนวนและค่าประจำหลัก':[
  ()=>{const d=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),n=+d.join(''),i=R(0,4),g=d[4-i],v=g*10**i;
-  return{q:`จำนวน ${fmt(n)} เลขโดด ${g} อยู่ในหลัก${PN[i]} มีค่าเท่าใด`,o:numOpts(v,[0,1,2,3,4].filter(j=>j!==i).map(j=>g*10**j)),n:v,e:`${g} อยู่ในหลัก${PN[i]} จึงมีค่า ${fmt(v)}`}},
- ()=>{const n=mk5z();return{q:`"${words(n)}" เขียนเป็นตัวเลขฮินดูอารบิกได้อย่างไร`,o:numOpts(n,swaps(n)),n,e:`${words(n)} = ${fmt(n)} (หลักที่ไม่ได้อ่านให้ใส่ 0)`}},
- ()=>{const n=mk5z(),s=String(n),p=[];for(let i=0;i<5;i++)if(s[i]!=='0')p.push(fmt(+s[i]*10**(4-i)));return{q:`<b class="seq">${p.join(' + ')} = □</b>`,o:numOpts(n,swaps(n)),n,e:`นำค่าของแต่ละหลักมารวมกัน ได้ ${fmt(n)} (หลักที่ไม่มีค่าใส่ 0)`}},
- ()=>{const n=mk5z();return{q:`${fmt(n)} อ่านว่าอย่างไร`,o:optsS(words(n),swaps(n).map(words)),e:`${fmt(n)} อ่านว่า ${words(n)}`}},
+  return{q:`จำนวน ${fmt(n)} เลขโดด ${g} อยู่ในหลัก${PN[i]} มีค่าเท่าใด`,o:numOpts(v,[0,1,2,3,4].filter(j=>j!==i).map(j=>g*10**j)),n:v,e:placeE(n,i,g)}},
+ ()=>{const n=mk5z();return{q:`"${words(n)}" เขียนเป็นตัวเลขฮินดูอารบิกได้อย่างไร`,o:numOpts(n,swaps(n)),n,e:wordsE(n)}},
+ ()=>{const n=mk5z(),s=String(n),p=[];for(let i=0;i<5;i++)if(s[i]!=='0')p.push(fmt(+s[i]*10**(4-i)));return{q:`<b class="seq">${p.join(' + ')} = □</b>`,o:numOpts(n,swaps(n)),n,e:expandE(n)}},
+ ()=>{const n=mk5z();return{q:`${fmt(n)} อ่านว่าอย่างไร`,o:optsS(words(n),swaps(n).map(words)),e:readE(n)}},
  ()=>{const b=R(2,9)*10000,a=[];while(a.length<4){const x=b+R(0,9)*1000+R(0,9)*100+R(0,99);if(!a.includes(x))a.push(x)}
   const up=R(0,1),asc=a.slice().sort((x,y)=>x-y),c=up?asc:asc.slice().reverse(),f=l=>l.map(fmt).join(' , '),ds=[];
   while(ds.length<3){const p=f(shuf(a));if(p!==f(c)&&!ds.includes(p))ds.push(p)}
-  return{q:`ข้อใดเรียงจำนวนจาก${up?'น้อยไปมาก':'มากไปน้อย'}ได้ถูกต้อง`,o:[f(c),...ds],e:`เทียบทีละหลักจากซ้ายไปขวา (หมื่น พัน ร้อย ...) ได้ ${f(c)}`}}],
+  return{q:`ข้อใดเรียงจำนวนจาก${up?'น้อยไปมาก':'มากไปน้อย'}ได้ถูกต้อง`,o:[f(c),...ds],e:orderE(a,up)}}],
 'แบบรูปของจำนวน':[
  ()=>{const st=pick([3,4,5,6,7,8,9,11,12,15,25,50,100,250]),dn=R(0,2)===0;let a=R(10,300);if(dn)a+=st*6;const s=[0,1,2,3,4].map(i=>dn?a-i*st:a+i*st),ans=dn?a-5*st:a+5*st;
-  return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${s.map(fmt).join(' , ')} , □</b>`,o:numOpts(ans,[ans+st,ans-st,ans+1,ans-1,ans+10,ans-10]),n:ans,e:`แต่ละจำนวน${dn?'ลดลง':'เพิ่มขึ้น'}ทีละ ${st} จึงได้ ${fmt(s[4])} ${dn?'−':'+'} ${st} = ${fmt(ans)}`}},
+  return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${s.map(fmt).join(' , ')} , □</b>`,o:numOpts(ans,[ans+st,ans-st,ans+1,ans-1,ans+10,ans-10]),n:ans,e:patE(s.concat(ans),st,dn,ans,5)}},
  ()=>{const st=pick([2,3,4,5,10]),a=R(2,30),s=[0,1,2,3,4,5].map(i=>a+i*st),h=R(1,4),ans=s[h];const show=s.map((x,i)=>i===h?'□':fmt(x));
-  return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${show.join(' , ')}</b>`,o:numOpts(ans,[ans+1,ans-1,ans+st,ans-st,ans+2]),n:ans,e:`เพิ่มขึ้นทีละ ${st}: ${fmt(s[h-1])} + ${st} = ${fmt(ans)}`}}],
+  return{q:`จำนวนที่แทน □ คือข้อใด<br><b class="seq">${show.join(' , ')}</b>`,o:numOpts(ans,[ans+1,ans-1,ans+st,ans-st,ans+2]),n:ans,e:patE(s,st,false,ans,h)}}],
 'บวก ลบ':[
  ()=>{const a=R(1200,49999),b=R(1200,39999),c=a+b,C=[`ห้องสมุดมีหนังสือ ${fmt(a)} เล่ม ได้รับบริจาคเพิ่มอีก ${fmt(b)} เล่ม ห้องสมุดมีหนังสือทั้งหมดกี่เล่ม`,`งานกีฬาวันแรกมีผู้ชม ${fmt(a)} คน วันที่สองมีผู้ชม ${fmt(b)} คน รวมสองวันมีผู้ชมกี่คน`,`<b class="seq">${fmt(a)} + ${fmt(b)} = □</b>`];
   return{q:pick(C),o:numOpts(c,[c+10,c-10,c+100,c-100,c+1000,c-1000]),n:c,e:colExplain(a,b,'+')}},
@@ -507,7 +542,7 @@ const MG={
  ()=>{const s=R(6,15)*60+pick([0,10,15,20,30,45]),d=pick([30,40,45,50,75,80,90,100,135]),e=s+d;
   return{q:`รถออกจากสถานีเวลา ${tf(s)} ถึงปลายทางเวลา ${tf(e)} ใช้เวลาเดินทางเท่าใด`,o:optsS(df(d),[df(d+10),df(d-10),df(d+60),df(Math.abs(d-60)||5),df(d+5),(()=>{const b=(Math.floor(e/60)-Math.floor(s/60))*100+e%60-s%60;return e%60<s%60&&b%100<60?df(Math.floor(b/100)*60+b%100):''})()]),e:timeSub(s,e)}},
  ()=>{const s=R(0,6),n=pick([3,5,8,9,10,12,15,20]),a=DAYS[(s+n)%7];
-  return{q:`วันนี้เป็นวัน${DAYS[s]} อีก ${n} วันจะเป็นวันอะไร`,o:optsS('วัน'+a,shuf(DAYS).map(x=>'วัน'+x)),e:`1 สัปดาห์มี 7 วัน ทุก 7 วันจะวนกลับมาวันเดิม: ${n} วัน = ${Math.floor(n/7)} สัปดาห์ กับอีก ${n%7} วัน จึงเป็นวัน${a}`}},
+  return{q:`วันนี้เป็นวัน${DAYS[s]} อีก ${n} วันจะเป็นวันอะไร`,o:optsS('วัน'+a,shuf(DAYS).map(x=>'วัน'+x)),e:calE(s,n)}},
  ()=>{const h=R(1,3),m=pick([10,15,20,30,40,45]),t=h*60+m;return{q:`${h} ชั่วโมง ${m} นาที เท่ากับกี่นาที`,o:numOpts(t,[h*100+m,h+m,t+10,t-10,h*60]),n:t,e:TBOX+SY(`(${h} × 60) + ${m} = □`)+ORD+STP([`1 ชั่วโมง = 60 นาที ในวงเล็บก่อน: ${h} × 60 = <b>${h*60}</b> นาที`,`แล้วบวก: ${h*60} + ${m} = <b>${t}</b> นาที`])}}],
 'ความยาว น้ำหนัก ปริมาตร':[
  ()=>{const x=R(1,4)*1000+R(1,19)*50,y=R(1,3)*1000+R(1,19)*50,z=x+y;return{q:`ส้มหนัก ${fu(x,'wt')} มังคุดหนัก ${fu(y,'wt')} รวมหนักเท่าใด`,o:optsS(fu(z,'wt'),[fu(z+1000,'wt'),fu(z-1000,'wt'),fu(z+100,'wt'),fu(Math.floor(x/1000)*1000+Math.floor(y/1000)*1000+((x%1000+y%1000)%1000),'wt'),fu(z-50,'wt')]),e:measOp(x,y,'+','wt')}},
@@ -520,18 +555,18 @@ const MG={
  ()=>{const n=R(2,9),a=n*100;return{q:`คุณแม่ซื้อหมูสับ ${n} ขีด หมูสับหนักกี่กรัม`,o:numOpts(a,[n*10,n*1000,a+50,n]),n:a,e:`<div class="ubox">📐 จำให้ขึ้นใจ: <b>1 ขีด = 100 กรัม</b> และ <b>10 ขีด = 1 กิโลกรัม</b></div>`+SY(`${n} × 100 = □`)+STP([`ขีดละ 100 กรัม มี ${n} ขีด จึงคูณ: ${n} × 100 = <b>${a}</b> กรัม`])}},
  ()=>{const L=R(1,5),cup=pick([100,200,250,500]),n=L*1000/cup;return{q:`น้ำผลไม้ ${L} ลิตร เทใส่แก้ว แก้วละ ${cup} มิลลิลิตร ได้กี่แก้ว`,o:numOpts(n,[n+1,n-1,n*2,Math.floor(n/2),n+2]),n,e:ubox('vol')+SY(`(${L} × 1,000) ÷ ${cup} = □`)+ORD+STP([`เปลี่ยนเป็นหน่วยเดียวกันก่อน (ในวงเล็บ): ${L} ลิตร = ${L} × 1,000 = <b>${fmt(L*1000)}</b> มิลลิลิตร`,`แล้วหาร: ${fmt(L*1000)} ÷ ${cup} = <b>${n}</b> แก้ว (ลองนับ: ${cup} ทีละแก้ว ${n} ครั้ง = ${fmt(L*1000)})`])}}],
 'เศษส่วน':[
- ()=>{const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a),s=a+b;return{q:`<b class="seq">${F(a,d)} + ${F(b,d)} = □</b>`,o:optsS(F(s,d),[F(s,d+d),F(s+1,d),F(Math.max(1,s-1),d),F(a*b,d)]),e:`ตัวส่วนเท่ากัน ให้บวกตัวเศษ ตัวส่วนคงเดิม: ${a} + ${b} = ${s} จึงได้ ${F(s,d)}`}},
- ()=>{const d=R(5,12),s=R(3,d-1),b=R(1,s-1),a=s-b;return{q:`<b class="seq">${F(s,d)} − ${F(b,d)} = □</b>`,o:optsS(F(a,d),[F(a+1,d),F(s+b,d),F(Math.max(1,a-1),d),F(a,d+1)]),e:`ตัวส่วนเท่ากัน ให้ลบตัวเศษ ตัวส่วนคงเดิม: ${s} − ${b} = ${a} จึงได้ ${F(a,d)}`}},
+ ()=>{const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a),s=a+b;return{q:`<b class="seq">${F(a,d)} + ${F(b,d)} = □</b>`,o:optsS(F(s,d),[F(s,d+d),F(s+1,d),F(Math.max(1,s-1),d),F(a*b,d)]),e:faddE(a,b,d,'+')}},
+ ()=>{const d=R(5,12),s=R(3,d-1),b=R(1,s-1),a=s-b;return{q:`<b class="seq">${F(s,d)} − ${F(b,d)} = □</b>`,o:optsS(F(a,d),[F(a+1,d),F(s+b,d),F(Math.max(1,a-1),d),F(a,d+1)]),e:faddE(s,b,d,'-')}},
  ()=>{const d=R(3,10),k=R(1,d-1),on=shuf([...Array(d).keys()]).slice(0,k),w=300/d;let s='<svg viewBox="0 0 310 74" class="fig">';
   for(let i=0;i<d;i++)s+=`<rect x="${5+i*w}" y="6" width="${w}" height="62" fill="${on.includes(i)?'#ff5d8f':'#fff'}" stroke="#16213e" stroke-width="3"/>`;s+='</svg>';
-  return{q:`ส่วนที่ระบายสีชมพู คิดเป็นเศษส่วนเท่าใดของรูปทั้งหมด`,fig:s,o:optsS(F(k,d),[F(d-k,d),F(k,d-k),F(d,k),F(k,d+1)]),e:`แบ่งเป็น ${d} ส่วนเท่าๆ กัน (ตัวส่วน) ระบายสี ${k} ส่วน (ตัวเศษ) จึงเป็น ${F(k,d)}`}},
+  return{q:`ส่วนที่ระบายสีชมพู คิดเป็นเศษส่วนเท่าใดของรูปทั้งหมด`,fig:s,o:optsS(F(k,d),[F(d-k,d),F(k,d-k),F(d,k),F(k,d+1)]),e:fpicE(k,d)}},
  ()=>{const d=R(6,12),ns=shuf([...Array(d-1).keys()].map(x=>x+1)).slice(0,4),big=R(0,1),c=big?Math.max(...ns):Math.min(...ns);
-  return{q:`เศษส่วนใดมีค่า${big?'มากที่สุด':'น้อยที่สุด'}`,o:[F(c,d),...ns.filter(x=>x!==c).map(x=>F(x,d))],e:`ตัวส่วนเท่ากัน ตัวเศษ${big?'มาก':'น้อย'}กว่าจะมีค่า${big?'มาก':'น้อย'}กว่า จึงเป็น ${F(c,d)}`}}],
+  return{q:`เศษส่วนใดมีค่า${big?'มากที่สุด':'น้อยที่สุด'}`,o:[F(c,d),...ns.filter(x=>x!==c).map(x=>F(x,d))],e:fcmpE(ns,d,big)}}],
 'รูปเรขาคณิต':[
  ()=>{const T=[['สามเหลี่ยม',(x,y,c)=>`<polygon points="${x+30},${y+5} ${x+56},${y+55} ${x+4},${y+55}" fill="${c}"/>`],['สี่เหลี่ยมจัตุรัส',(x,y,c)=>`<rect x="${x+8}" y="${y+8}" width="44" height="44" fill="${c}"/>`],['วงกลม',(x,y,c)=>`<circle cx="${x+30}" cy="${y+30}" r="25" fill="${c}"/>`],['สี่เหลี่ยมผืนผ้า',(x,y,c)=>`<rect x="${x+1}" y="${y+16}" width="58" height="28" fill="${c}"/>`]];
   const cols=['#ff5d8f','#20c997','#ff9f1c','#2f6bff','#7b5cff'],cells=shuf([...Array(15).keys()]).slice(0,R(8,12)),cnt=[0,0,0,0];let s='<svg viewBox="0 0 328 198" class="fig">';
   cells.forEach(ci=>{const ti=R(0,3);cnt[ti]++;s+=T[ti][1]((ci%5)*65+4,Math.floor(ci/5)*65+4,pick(cols))});s+='</svg>';
-  const ti=pick([0,1,2,3].filter(i=>cnt[i])),a=cnt[ti];return{q:`ในภาพมีรูป${T[ti][0]}กี่รูป`,fig:s,o:numOpts(a,[a+1,a-1,a+2,cells.length]),n:a,e:`นับรูป${T[ti][0]}ทีละรูปได้ ${a} รูป (ระวังสับสนสี่เหลี่ยมจัตุรัสกับผืนผ้า)`}},
+  const ti=pick([0,1,2,3].filter(i=>cnt[i])),a=cnt[ti];return{q:`ในภาพมีรูป${T[ti][0]}กี่รูป`,fig:s,o:numOpts(a,[a+1,a-1,a+2,cells.length]),n:a,e:shapeE(T[ti][0],a)}},
  ()=>{const Q=[['รูปสี่เหลี่ยมจัตุรัสมีแกนสมมาตรกี่แกน',['4 แกน','2 แกน','1 แกน','ไม่มีแกนสมมาตร'],'พับครึ่งแล้วทับกันสนิทได้ 4 แบบ: แนวตั้ง แนวนอน และแนวทแยง 2 เส้น'],
   ['รูปสี่เหลี่ยมผืนผ้ามีแกนสมมาตรกี่แกน',['2 แกน','4 แกน','1 แกน','ไม่มีแกนสมมาตร'],'พับได้แนวตั้งกับแนวนอน ส่วนแนวทแยงพับแล้วไม่ทับกันสนิท'],
   ['รูปสามเหลี่ยมด้านเท่ามีแกนสมมาตรกี่แกน',['3 แกน','1 แกน','2 แกน','ไม่มีแกนสมมาตร'],'พับจากแต่ละมุมไปกึ่งกลางด้านตรงข้ามได้ 3 แบบ'],
@@ -542,7 +577,7 @@ const MG={
   ['กระป๋องน้ำอัดลมมีลักษณะคล้ายรูปเรขาคณิตใด',['ทรงกระบอก','ทรงกลม','กรวย','พีระมิด'],'ฐานเป็นวงกลม 2 ด้าน จึงเป็นทรงกระบอก'],
   ['กล่องนมมีลักษณะคล้ายรูปเรขาคณิตใด',['ทรงสี่เหลี่ยมมุมฉาก','ทรงกระบอก','ทรงกลม','กรวย'],'มีหน้าเป็นสี่เหลี่ยม 6 หน้า มุมฉากทุกมุม'],
   ['รูปสามเหลี่ยมมีมุมกี่มุมและด้านกี่ด้าน',['3 มุม 3 ด้าน','3 มุม 4 ด้าน','4 มุม 3 ด้าน','4 มุม 4 ด้าน'],'สามเหลี่ยมมี 3 ด้าน และ 3 มุม']];
-  const x=pick(Q);return{q:x[0],o:x[1].slice(),e:x[2],k:x[0]}}],
+  const x=pick(Q);return{q:x[0],o:x[1].slice(),e:geoE(x[0],x[1][0],x[2]),k:x[0]}}],
 'แผนภูมิรูปภาพ':[
  ()=>{const Fr=shuf([['มะม่วง','🥭'],['ส้ม','🍊'],['แอปเปิล','🍎'],['กล้วย','🍌'],['องุ่น','🍇'],['แตงโม','🍉']]).slice(0,4),k=pick([2,5,10]);let c;do{c=Fr.map(()=>R(1,7))}while(new Set(c).size<3);
   let tb=`<table class="pic"><caption>จำนวนผลไม้ที่ร้านขายได้<br><small>1 รูป แทนผลไม้ ${k} ผล</small></caption>`;Fr.forEach((f,i)=>tb+=`<tr><th>${f[0]}</th><td>${f[1].repeat(c[i])}</td></tr>`);tb+='</table>';
