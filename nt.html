@@ -105,6 +105,7 @@ pre.ld{margin:4px 0;font:600 22px/1.45 "Courier New",Menlo,Consolas,monospace;co
 .mny .rs td{border-top:3px solid var(--ink);border-bottom:5px double var(--ink);color:#2459e6}.mny .op{color:#d23c6c}
 .sdt.sm{font-size:21px}.sdf{flex-direction:column}.sdf .zst{flex:none}.sdt .hl{background:#ffe680;border-radius:6px}.sdt .hq{background:#cfe0ff;color:#2459e6;border-radius:6px;font-weight:700}.sdt sup.nc{background:#ffd0de;border-radius:4px;padding:0 2px}
 .hlx{background:#ffe680;border-radius:5px;padding:0 4px;font-weight:700}.hqx{background:#cfe0ff;color:#2459e6;border-radius:5px;padding:0 4px;font-weight:700}.ncx{background:#ffd0de;color:#d23c6c;border-radius:5px;padding:0 4px;font-weight:700}
+.ckw{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:8px 0}.ck{display:flex;flex-direction:column;align-items:center;font-size:14px;text-align:center}.clk{width:96px;height:96px}.arr{font-size:22px;text-align:center;color:#2459e6;width:74px;flex:none;line-height:1.2}.arr small{font-size:13px}
 @media (max-width:560px){header h1{font-size:20px;flex-basis:100%}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bob,.cd span,.conf{animation:none}}
 </style>
@@ -423,6 +424,28 @@ function moneyExplain(a,b,c,d){const S2=b+d,cr=S2>=100?1:0,st=S2-cr*100,T=a+c+cr
  if(cr)h+=`<div class="zw">❌ <b>ข้อผิดที่พบบ่อย: ตอบ ${a+c} บาท ${S2} สตางค์</b> หรือ ${bf((a+c)*100+st)}<br>เพราะลืมว่า ${S2} สตางค์ เกิน 100 แล้ว ต้องทดเป็น 1 บาท (ไม่มีการเขียนสตางค์เกิน 99)</div>`;
  return h}
 
+
+function clockSvg(m,lab){m=((m%1440)+1440)%1440;const h=Math.floor(m/60)%12,mi=m%60,ha=(h+mi/60)*30,ma=mi*6,P=(a,r)=>[50+r*Math.sin(a*Math.PI/180),50-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(1));
+ let g='<svg viewBox="0 0 100 100" class="clk"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#16213e" stroke-width="4"/>';
+ for(let i=0;i<60;i++){const[a,b]=P(i*6,i%5?41:37),[c,d]=P(i*6,44);g+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#16213e" stroke-width="${i%5?1:2.5}"/>`}
+ for(let i=1;i<=12;i++){const[a,b]=P(i*30,30);g+=`<text x="${a}" y="${+b+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#16213e">${i}</text>`}
+ const[hx,hy]=P(ha,22),[mx,my]=P(ma,36);g+=`<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#ff5d8f" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#2f6bff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#16213e"/></svg>`;
+ return`<div class="ck">${g}<div>${lab}<br><b>${tf(m)}</b></div></div>`}
+const TBOX='<div class="ubox">⏰ จำให้ขึ้นใจ: <b>60 นาที = 1 ชั่วโมง</b> (ไม่ใช่ 100 นาทีนะ!)<br>เขียนเวลา 15.20 น. คือ <b>15 ชั่วโมง กับ 20 นาที</b> เลขหน้าจุด = ชั่วโมง · เลขหลังจุด = นาที</div>';
+const tTable=(rows,op,carry,res)=>`<div class="dvw"><div class="dv"><div class="dvh">ตั้ง${op==='+'?'บวก':'ลบ'}แยกช่อง ✏️</div><table class="mny"><tr class="ph"><td></td><td>ชั่วโมง</td><td>นาที</td></tr>${carry?`<tr class="hp"><td></td><td>${carry[0]}</td><td>${carry[1]}</td></tr>`:''}<tr><td></td><td>${rows[0][0]}</td><td>${rows[0][1]}</td></tr><tr><td class="op">${op==='+'?'+':'−'}</td><td>${rows[1][0]}</td><td>${rows[1][1]}</td></tr><tr class="rs"><td></td><td>${res[0]}</td><td>${res[1]}</td></tr></table></div></div>`;
+function timeAdd(s0,d){const h=Math.floor(s0/60),m=s0%60,dh=Math.floor(d/60),dm=d%60,M=m+dm,cr=M>=60?1:0,rm=M-cr*60,H=h+dh+cr,e=s0+d;
+ const st=[`แยกเวลาเริ่ม ${tf(s0)} เป็น <b>${h} ชั่วโมง ${m} นาที</b> และเวลาที่ใช้ ${df(d)} เป็น <b>${dh} ชั่วโมง ${dm} นาที</b>`,`บวกช่องนาทีก่อน: ${m} + ${dm} = <b>${M}</b> นาที`];
+ st.push(cr?(M===60?`${M} นาที ครบ 60 พอดี = <b>1 ชั่วโมง</b> → ทด 1 ไปช่องชั่วโมง ช่องนาทีเหลือ <b>0</b> นาที (เขียน 00)`:`${M} นาที เกิน 60 → แยกเป็น 60 + ${rm} → 60 นาที = <b>1 ชั่วโมง</b> ทดไปช่องชั่วโมง ช่องนาทีเหลือ <b>${rm}</b> นาที`):`${M} นาที ยังไม่ถึง 60 ไม่ต้องทด`);
+ st.push(`บวกช่องชั่วโมง: ${h} + ${dh}${cr?' + 1 (ที่ทดมา)':''} = <b>${H}</b>`,`ตอบ: ${H} ชั่วโมง ${rm} นาที เขียนเป็น <b>${tf(e)}</b>`);
+ let x=TBOX+tTable([[h,m],[dh,dm]],'+',cr?['+1','']:null,[H,String(rm).padStart(2,'0')])+STP(st)+`<div class="ckw">${clockSvg(s0,'เริ่ม')}<div class="arr">➜<br><small>+${df(d)}</small></div>${clockSvg(e,'เสร็จ')}</div><div class="muted">เข็มสั้นสีชมพู = ชั่วโมง · เข็มยาวสีฟ้า = นาที</div>`;
+ if(cr)x+=`<div class="zw">❌ <b>ข้อผิดที่พบบ่อย: ตอบ ${h+dh}.${M} น.</b><br>นาทีมีได้มากสุด 59 เมื่อครบ 60 ต้องทดเป็น 1 ชั่วโมงเสมอ</div>`;return x}
+function timeSub(s0,e0){const eh=Math.floor(e0/60),em=e0%60,sh=Math.floor(s0/60),sm=s0%60,br=em<sm?1:0,M=em+br*60-sm,H=eh-br-sh,d=e0-s0;
+ const st=[`ใช้ <b>เวลาถึง − เวลาออก</b>: ${tf(e0)} − ${tf(s0)} แยกเป็นช่องชั่วโมงกับช่องนาที`,`ลบช่องนาทีก่อน: ${em} − ${sm}`+(br?` → ลบไม่ได้! <b>ยืม 1 ชั่วโมง</b> จากช่องชั่วโมง มาเป็น <b>60 นาที</b> → ${em} + 60 = ${em+60} นาที → ${em+60} − ${sm} = <b>${M}</b> นาที`:` = <b>${M}</b> นาที`),
+  `ลบช่องชั่วโมง: ${eh}${br?` ถูกยืมไป 1 เหลือ ${eh-1}`:''} − ${sh} = <b>${H}</b> ชั่วโมง`,`ตอบ: <b>${df(d)}</b>${H&&M?'':''}`];
+ let x=TBOX+tTable([[eh,em],[sh,sm]],'-',br?[String(eh-1),String(em+60)]:null,[H,M])+STP(st)+`<div class="ckw">${clockSvg(s0,'ออก')}<div class="arr">➜<br><small>${df(d)}</small></div>${clockSvg(e0,'ถึง')}</div><div class="muted">เข็มสั้นสีชมพู = ชั่วโมง · เข็มยาวสีฟ้า = นาที</div>`;
+ if(br){const bad=(eh-sh)*100+em-sm;x+=`<div class="zw">❌ <b>ข้อผิดที่พบบ่อย:</b> คิดแบบเลขธรรมดา ${eh}${String(em).padStart(2,'0')} − ${sh}${String(sm).padStart(2,'0')} = ${bad} แล้วตอบ ${Math.floor(bad/100)?Math.floor(bad/100)+' ชั่วโมง ':''}${bad%100} นาที<br>ผิดเพราะ <b>1 ชั่วโมง = 60 นาที ไม่ใช่ 100</b> ตอนยืมต้องได้ 60 นาที</div>`}
+ return x}
+
 const MG={
 'จำนวนและค่าประจำหลัก':[
  ()=>{const d=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),n=+d.join(''),i=R(0,4),g=d[4-i],v=g*10**i;
@@ -480,12 +503,12 @@ const MG={
    e:SY(`(100 × ${n1}) + (50 × ${n2}) + (20 × ${n3}) + (5 × ${n4}) = □`)+ORD+STP([`ในวงเล็บแต่ละอันก่อน: 100 × ${n1} = ${n1*100}, 50 × ${n2} = ${n2*50}, 20 × ${n3} = ${n3*20}, 5 × ${n4} = ${n4*5}`,`แล้วบวกทั้งหมด: ${n1*100} + ${n2*50} + ${n3*20} + ${n4*5} = <b>${t}</b> บาท`])}}],
 'เวลา':[
  ()=>{const s=R(7,16)*60+pick([0,10,15,20,30,40,45,50]),d=pick([25,35,40,45,50,55,70,75,85,90,105]),e=s+d;
-  return{q:`น้องนายเริ่มทำการบ้านเวลา ${tf(s)} ใช้เวลา ${df(d)} ทำการบ้านเสร็จเวลาใด`,o:optsS(tf(e),[tf(e+10),tf(e-10),tf(e+60),tf(e-60),tf(e+5)]),e:`${tf(s)} + ${df(d)} = ${tf(e)} (60 นาที = 1 ชั่วโมง)`}},
+  return{q:`น้องนายเริ่มทำการบ้านเวลา ${tf(s)} ใช้เวลา ${df(d)} ทำการบ้านเสร็จเวลาใด`,o:optsS(tf(e),[tf(e+10),tf(e-10),tf(e+60),tf(e-60),tf(e+5)]),e:timeAdd(s,d)}},
  ()=>{const s=R(6,15)*60+pick([0,10,15,20,30,45]),d=pick([30,40,45,50,75,80,90,100,135]),e=s+d;
-  return{q:`รถออกจากสถานีเวลา ${tf(s)} ถึงปลายทางเวลา ${tf(e)} ใช้เวลาเดินทางเท่าใด`,o:optsS(df(d),[df(d+10),df(d-10),df(d+60),df(Math.abs(d-60)||5),df(d+5)]),e:`นับจาก ${tf(s)} ถึง ${tf(e)} ได้ ${df(d)}`}},
+  return{q:`รถออกจากสถานีเวลา ${tf(s)} ถึงปลายทางเวลา ${tf(e)} ใช้เวลาเดินทางเท่าใด`,o:optsS(df(d),[df(d+10),df(d-10),df(d+60),df(Math.abs(d-60)||5),df(d+5),(()=>{const b=(Math.floor(e/60)-Math.floor(s/60))*100+e%60-s%60;return e%60<s%60&&b%100<60?df(Math.floor(b/100)*60+b%100):''})()]),e:timeSub(s,e)}},
  ()=>{const s=R(0,6),n=pick([3,5,8,9,10,12,15,20]),a=DAYS[(s+n)%7];
   return{q:`วันนี้เป็นวัน${DAYS[s]} อีก ${n} วันจะเป็นวันอะไร`,o:optsS('วัน'+a,shuf(DAYS).map(x=>'วัน'+x)),e:`1 สัปดาห์มี 7 วัน ทุก 7 วันจะวนกลับมาวันเดิม: ${n} วัน = ${Math.floor(n/7)} สัปดาห์ กับอีก ${n%7} วัน จึงเป็นวัน${a}`}},
- ()=>{const h=R(1,3),m=pick([10,15,20,30,40,45]),t=h*60+m;return{q:`${h} ชั่วโมง ${m} นาที เท่ากับกี่นาที`,o:numOpts(t,[h*100+m,h+m,t+10,t-10,h*60]),n:t,e:SY(`(${h} × 60) + ${m} = □`)+ORD+STP([`1 ชั่วโมง = 60 นาที ในวงเล็บก่อน: ${h} × 60 = <b>${h*60}</b> นาที`,`แล้วบวก: ${h*60} + ${m} = <b>${t}</b> นาที`])}}],
+ ()=>{const h=R(1,3),m=pick([10,15,20,30,40,45]),t=h*60+m;return{q:`${h} ชั่วโมง ${m} นาที เท่ากับกี่นาที`,o:numOpts(t,[h*100+m,h+m,t+10,t-10,h*60]),n:t,e:TBOX+SY(`(${h} × 60) + ${m} = □`)+ORD+STP([`1 ชั่วโมง = 60 นาที ในวงเล็บก่อน: ${h} × 60 = <b>${h*60}</b> นาที`,`แล้วบวก: ${h*60} + ${m} = <b>${t}</b> นาที`])}}],
 'ความยาว น้ำหนัก ปริมาตร':[
  ()=>{const x=R(1,4)*1000+R(1,19)*50,y=R(1,3)*1000+R(1,19)*50,z=x+y;return{q:`ส้มหนัก ${fu(x,'wt')} มังคุดหนัก ${fu(y,'wt')} รวมหนักเท่าใด`,o:optsS(fu(z,'wt'),[fu(z+1000,'wt'),fu(z-1000,'wt'),fu(z+100,'wt'),fu(Math.floor(x/1000)*1000+Math.floor(y/1000)*1000+((x%1000+y%1000)%1000),'wt'),fu(z-50,'wt')]),e:measOp(x,y,'+','wt')}},
  ()=>{const x=R(2,5)*1000+R(0,3)*100,y=R(1,Math.floor(x/1000)-1)*1000+R(5,9)*50,z=x-y;return{q:`มีน้ำ ${fu(x,'vol')} ใช้ไป ${fu(y,'vol')} เหลือน้ำเท่าใด`,o:optsS(fu(z,'vol'),[fu(z+1000,'vol'),fu(z+100,'vol'),fu(Math.abs((Math.floor(x/1000)-Math.floor(y/1000))*1000+Math.abs(x%1000-y%1000)),'vol'),fu(z+50,'vol')]),e:measOp(x,y,'-','vol')}},
