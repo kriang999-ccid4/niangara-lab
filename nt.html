@@ -100,6 +100,11 @@ pre.ld{margin:4px 0;font:600 22px/1.45 "Courier New",Menlo,Consolas,monospace;co
 .mtb{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;font-size:14px;align-items:center}.mtb span{background:#f3f6ff;border-radius:8px;padding:1px 6px}.mtb span.on{background:#ffd23f;font-weight:700}
 .sdt{border-collapse:collapse;font:600 24px/1.2 "Courier New",Menlo,monospace;margin:4px 0}.sdt td{min-width:28px;text-align:center;padding:2px 2px}
 .sdt .dg{border-bottom:3px solid var(--ink)}.sdt .pr{padding:0}.sdt sup{color:#d23c6c;font-size:14px;margin-right:1px}.sdt .qr td{color:#d23c6c}
+.mny{border-collapse:collapse;font:600 24px/1.3 "Courier New",Menlo,monospace}.mny td{min-width:70px;text-align:center;padding:0 6px}.mny td:first-child{min-width:24px}
+.mny .ph td{font:13px Mali,Tahoma,sans-serif;color:var(--mute);border-bottom:2px dashed var(--line)}.mny tr td:nth-child(3){border-left:2px dashed var(--line)}.mny .hp td{font-size:15px;color:#d23c6c}
+.mny .rs td{border-top:3px solid var(--ink);border-bottom:5px double var(--ink);color:#2459e6}.mny .op{color:#d23c6c}
+.sdt.sm{font-size:21px}.sdf{flex-direction:column}.sdf .zst{flex:none}.sdt .hl{background:#ffe680;border-radius:6px}.sdt .hq{background:#cfe0ff;color:#2459e6;border-radius:6px;font-weight:700}.sdt sup.nc{background:#ffd0de;border-radius:4px;padding:0 2px}
+.hlx{background:#ffe680;border-radius:5px;padding:0 4px;font-weight:700}.hqx{background:#cfe0ff;color:#2459e6;border-radius:5px;padding:0 4px;font-weight:700}.ncx{background:#ffd0de;color:#d23c6c;border-radius:5px;padding:0 4px;font-weight:700}
 @media (max-width:560px){header h1{font-size:20px;flex-basis:100%}.pill{padding:6px 10px}.map{grid-template-columns:1fr}.stage{grid-template-columns:84px 1fr}.stage svg{width:84px}.bub{font-size:17px}.q{font-size:19px}.opt{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bob,.cd span,.conf{animation:none}}
 </style>
@@ -320,8 +325,18 @@ function sdSteps(n,d){const w=divWork(n,d),s=w.s,o=[];let car=0;
   else t=`ดู <b>${r.cur}</b>${note}: ${r.cur} น้อยกว่า ${d} แบ่งไม่ได้ → เขียน <b>0</b> ไว้ใต้เส้น`+(nx!==null&&r.cur?` แล้วส่ง ${r.cur} ไปเขียนตัวเล็กหน้าเลข ${nx} อ่านเป็น <b>${r.cur}${nx}</b>`:'');
   o.push(t);car=r.r});return o}
 const multRow=(n,d)=>{const used=new Set(divWork(n,d).rows.map(r=>r.cur/d|0));return`<div class="mtb">ท่องแม่ ${d}: `+[1,2,3,4,5,6,7,8,9].map(k=>`<span class="${used.has(k)?'on':''}">${d}×${k}=${d*k}</span>`).join('')+'</div>'};
+
+function sdFrames(n,d){const w=divWork(n,d),s=w.s,car=Array(s.length).fill(0),qd=Array(s.length).fill('');let h='<div class="zs sdf">';
+ w.rows.forEach((r,k)=>{const qq=r.cur/d|0,from=k===0?0:r.i,nx=r.i<s.length-1?s[r.i+1]:null;qd[r.i]=String(qq);if(nx!==null&&r.r)car[r.i+1]=r.r;
+  let t='<table class="sdt sm"><tr><td class="dd">'+d+'</td><td class="pr">)</td>'+s.split('').map((x,i)=>{const cur=i>=from&&i<=r.i,newc=i===r.i+1&&r.r&&nx!==null;return`<td class="dg${cur?' hl':''}">${car[i]&&i<=r.i+1?`<sup class="${newc?'nc':''}">${car[i]}</sup>`:''}${x}</td>`}).join('')+'</tr>';
+  t+='<tr class="qr"><td></td><td></td>'+qd.map((x,i)=>`<td class="${i===r.i?'hq':''}">${x}</td>`).join('')+'</tr></table>';
+  const lead=k===0&&r.i>0?`${s.slice(0,r.i)} น้อยกว่า ${d} จึงดูรวม ${r.i+1} ตัวเป็น `:'';
+  const cap=`${lead}<span class="hlx">${r.cur}</span> ÷ ${d} = <span class="hqx">${qq}</span>`+(qq?` (เพราะ ${d} × ${qq} = ${r.p})`:` (${r.cur} น้อยกว่า ${d})`)+' → เขียน '+qq+' ใต้เส้น'+(nx!==null?(r.r?` · เหลือเศษ ${r.r} → เขียน <span class="ncx">${r.r}</span> ตัวเล็กหน้าเลข ${nx} กลายเป็น ${r.r}${nx}`:` · ไม่มีเศษ ไปหลักถัดไปเลย`):(r.r?` · เศษสุดท้าย ${r.r}`:' · ไม่มีเศษ เสร็จแล้ว!'));
+  h+=`<div class="zst"><div class="zl">ขั้นที่ ${k+1}</div>${t}<div class="zt2">${cap}</div></div>`});
+ return h+'</div>'}
+
 function divBody(n,d){const w=divWork(n,d);
- return'<div class="sub">วิธีที่ 1 หารสั้น (หารทีละหลัก จากซ้ายไปขวา)</div><div class="rule">💡 หารสั้นเหมือน <b>แบ่งขนมให้เพื่อน '+d+' คนเท่าๆ กัน</b> ทีละหลัก ถ้าแบ่งแล้วมีเหลือ (เศษ) ให้ส่งเศษไปรวมกับหลักถัดไปทางขวา</div>'+multRow(n,d)+STP(sdSteps(n,d))+'<div class="dvw">'+sdPre(n,d)+'</div>'+
+ return'<div class="sub">วิธีที่ 1 หารสั้น (หารทีละหลัก จากซ้ายไปขวา)</div><div class="rule">💡 หารสั้นเหมือน <b>แบ่งขนมให้เพื่อน '+d+' คนเท่าๆ กัน</b> ทีละหลัก ถ้าแบ่งแล้วมีเหลือ (เศษ) ให้ส่งเศษไปรวมกับหลักถัดไปทางขวา</div>'+multRow(n,d)+'<div class="sub">ดูทีละขั้น: <span class="hlx">สีเหลือง</span> = เลขที่กำลังหาร · <span class="hqx">สีฟ้า</span> = ผลที่เขียนใต้เส้น · <span class="ncx">ชมพู</span> = เศษที่ส่งต่อ</div>'+sdFrames(n,d)+'<div class="sub">รูปเสร็จแล้ว:</div><div class="dvw">'+sdPre(n,d)+'</div>'+
  '<div class="sub">วิธีที่ 2 หารยาว (เขียนทุกขั้น: หาร → คูณ → ลบ → ดึงลง)</div>'+STP(w.steps)+'<div class="dvw">'+ldPre(n,d)+'</div>'}
 function divExplain(n,d,unit){const w=divWork(n,d);
  return SY(`${fmt(n)} ÷ ${d} = □`)+divBody(n,d)+
@@ -394,6 +409,20 @@ function measOp(x,y,op,u){const[B,Sm,k]=MU[u],z=op==='+'?x+y:x-y,zb=Math.floor(z
  STP([`ขั้นที่ 1 เปลี่ยนจำนวนแรกเป็น${Sm}: `+convSteps(x,u),`ขั้นที่ 2 เปลี่ยนจำนวนที่สองเป็น${Sm}: `+convSteps(y,u),`ขั้นที่ 3 ตั้ง${op==='+'?'บวก':'ลบ'}: ${fmt(x)} ${op==='+'?'+':'−'} ${fmt(y)} = <b>${fmt(z)}</b> ${Sm} (ดูวิธีตั้งด้านล่าง)`,
   `ขั้นที่ 4 เปลี่ยนกลับ: ${fmt(z)} ${Sm} มี ${fmt(k)} อยู่ ${zb} ชุด (${zb} × ${fmt(k)} = ${fmt(zb*k)}) เหลือ ${zr} → ได้ <b>${fu(z,u)}</b>`])+colExplain(x,y,op==='+'?'+':'-',1)}
 
+
+function moneyExplain(a,b,c,d){const S2=b+d,cr=S2>=100?1:0,st=S2-cr*100,T=a+c+cr,tot=T*100+st;
+ let h='<div class="ubox">🪙 จำให้ขึ้นใจ: <b>100 สตางค์ = 1 บาท</b><br>เหรียญ 50 สตางค์ 2 เหรียญ = 1 บาท · เหรียญ 25 สตางค์ 4 เหรียญ = 1 บาท</div>';
+ h+='<div class="rule">💡 วิธีง่าย: แยกเป็น 2 ช่อง <b>ช่องบาท</b> กับ <b>ช่องสตางค์</b> แล้ว <b>บวกสตางค์ก่อน</b> ถ้าสตางค์ครบ 100 ให้ <b>ทดเป็น 1 บาท</b> ไปช่องบาท (เหมือนทดหลักสิบ)</div>';
+ h+=`<div class="dvw"><div class="dv"><div class="dvh">ตั้งบวกแยกช่อง ✏️</div><table class="mny"><tr class="ph"><td></td><td>บาท</td><td>สตางค์</td></tr>${cr?'<tr class="hp"><td></td><td>+1</td><td></td></tr>':''}<tr><td></td><td>${a}</td><td>${b}</td></tr><tr><td class="op">+</td><td>${c}</td><td>${d}</td></tr><tr class="rs"><td></td><td>${T}</td><td>${st}</td></tr></table></div></div>`;
+ const steps=[`บวกช่องสตางค์ก่อน: ${b} + ${d} = <b>${S2}</b> สตางค์`];
+ if(cr)steps.push(`${S2} สตางค์ ครบ 100 แล้ว → แยกเป็น 100 + ${st} → <b>100 สตางค์ = 1 บาท</b> จึง <b>ทด 1 บาท</b> ไปช่องบาท ช่องสตางค์เหลือ <b>${st}</b> สตางค์`);
+ else steps.push(`${S2} สตางค์ ยังไม่ถึง 100 สตางค์ (ยังไม่ครบ 1 บาท) จึงเป็นสตางค์ไว้เหมือนเดิม ไม่ต้องทด`);
+ steps.push(`บวกช่องบาท: ${a} + ${c}${cr?' + 1 (ที่ทดมา)':''} = <b>${T}</b> บาท`);
+ steps.push(`รวมคำตอบ: <b>${bf(tot)}</b>`);
+ h+=STP(steps);
+ if(cr)h+=`<div class="zw">❌ <b>ข้อผิดที่พบบ่อย: ตอบ ${a+c} บาท ${S2} สตางค์</b> หรือ ${bf((a+c)*100+st)}<br>เพราะลืมว่า ${S2} สตางค์ เกิน 100 แล้ว ต้องทดเป็น 1 บาท (ไม่มีการเขียนสตางค์เกิน 99)</div>`;
+ return h}
+
 const MG={
 'จำนวนและค่าประจำหลัก':[
  ()=>{const d=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),n=+d.join(''),i=R(0,4),g=d[4-i],v=g*10**i;
@@ -445,7 +474,7 @@ const MG={
    e:SY(more?`${a} + (${a} × ${k}) = □`:`(${a} × ${k}) − ${a} = □`)+ORD+STP([`ในวงเล็บก่อน: เงินของพี่ (${a} × ${k}) = <b>${fmt(b)}</b> บาท`,more?`แล้วบวก: ${a} + ${fmt(b)} = <b>${fmt(c)}</b> บาท`:`แล้วลบ: ${fmt(b)} − ${a} = <b>${fmt(c)}</b> บาท`])}}],
 'เงิน':[
  ()=>{const a=R(2,30),b=pick([25,50,75]),c=R(1,20),d=pick([25,50,75]),x=a*100+b,y=c*100+d,t=x+y;
-  return{q:`ซื้อขนม ${bf(x)} และน้ำผลไม้ ${bf(y)} รวมเป็นเงินเท่าใด`,o:optsS(bf(t),[bf(t+100),bf(t-100),bf(t+25),bf(t-25),bf((a+c)*100+((b+d)%100))]),e:`${b} + ${d} = ${b+d} สตางค์${b+d>=100?` = 1 บาท ${b+d-100} สตางค์ (100 สตางค์ = 1 บาท)`:''} รวมได้ ${bf(t)}`}},
+  return{q:`ซื้อขนม ${bf(x)} และน้ำผลไม้ ${bf(y)} รวมเป็นเงินเท่าใด`,o:optsS(bf(t),[bf(t+100),bf(t-100),bf(t+25),bf(t-25),bf((a+c)*100+((b+d)%100))]),e:moneyExplain(a,b,c,d)}},
  ()=>{const n1=R(1,4),n2=R(1,5),n3=R(1,6),n4=R(1,9),t=n1*100+n2*50+n3*20+n4*5;
   return{q:`น้องนายมีธนบัตรใบละ 100 บาท ${n1} ใบ ใบละ 50 บาท ${n2} ใบ ใบละ 20 บาท ${n3} ใบ และเหรียญ 5 บาท ${n4} เหรียญ รวมมีเงินกี่บาท`,o:numOpts(t,[t+5,t-5,t+20,t-20,t+50,n1+n2+n3+n4]),n:t,
    e:SY(`(100 × ${n1}) + (50 × ${n2}) + (20 × ${n3}) + (5 × ${n4}) = □`)+ORD+STP([`ในวงเล็บแต่ละอันก่อน: 100 × ${n1} = ${n1*100}, 50 × ${n2} = ${n2*50}, 20 × ${n3} = ${n3*20}, 5 × ${n4} = ${n4*5}`,`แล้วบวกทั้งหมด: ${n1*100} + ${n2*50} + ${n3*20} + ${n4*5} = <b>${t}</b> บาท`])}}],
