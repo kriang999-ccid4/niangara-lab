@@ -1196,27 +1196,27 @@ const m3Home=()=>{const M=m3(),nd=lv3Need(),k=nd.filter(x=>x[1]).length,o2=S.l2>
    `<button class="st" data-a="go" data-v="tk" style="grid-column:1/-1"><span class="n" style="background:#3a86ff">💡</span><h3>ห้องเรียนความรู้ AI</h3><span class="muted">AI เรียนรู้ยังไง · ทำไมตอบผิด · ทำไมลำเอียง · ข้อมูลส่วนตัว · AI ตอบ น้องตรวจ (6 บท)</span><span class="muted">ผ่านแล้ว ${TK.filter((x,i)=>tkS(i)>=2).length}/6 บท</span></button></div>`};
 
 Object.assign(NM,{l2h:'ครูฝึกหุ่นยนต์ ระดับกลาง',l4h:'ตรวจการบ้าน ระดับกลาง',tk:'ความรู้ AI'});
-Object.assign(ANS,{x2p:1,x2r:1,x2t:1,x4s:1,x4f:1,x4r:1,tka:1,rxs:1});
+const M3A={x2p:1,x2r:1,x2t:1,x4s:1,x4f:1,x4r:1,tka:1,rxs:1,rxk:1,x2s:1};const ok3=b=>sfx(b?'good':'bad');
 Object.assign(A,{
- x2p:v=>{const d=st.L[st.i];st.pok=(+v===d.pa);if(st.pok)st.sc++;st.ph='f';st.sel=[];st.tries=0;st.fmsg='';render()},
- x2s:v=>{const k=+v,s=st.sel;if(s.includes(k))s.splice(s.indexOf(k),1);else{if(s.length>=2)s.shift();s.push(k)}st.fmsg='';render()},
+ x2p:v=>{const d=st.L[st.i];st.pok=(+v===d.pa);ok3(st.pok);if(st.pok)st.sc++;st.ph='f';st.sel=[];st.tries=0;st.fmsg='';render()},
+ x2s:v=>{sfx('tap');const k=+v,s=st.sel;if(s.includes(k))s.splice(s.indexOf(k),1);else{if(s.length>=2)s.shift();s.push(k)}st.fmsg='';render()},
  x2t:()=>{const d=st.L[st.i];if(st.sel.length!==2)return;st.tries++;const good=st.sel.filter(k=>d.fa.includes(k)).length;
-   if(good===2){if(st.tries===1)st.sc++;st.ph='r'}else st.fmsg=good===1?'ดีขึ้นแล้ว แต่บิตยังผิดอยู่ 1 ข้อ ลองดูว่าในผลทดสอบ มีของแบบไหนที่บิตยังไม่เคยเห็นในข้อมูลสอน':'บิตยังผิดเหมือนเดิมเลย ตัวอย่างแบบเดิมเพิ่มเยอะๆ ไม่ช่วยนะ ลองหาตัวอย่างที่ “ต่างจากเดิม”';
+   ok3(good===2);if(good===2){if(st.tries===1)st.sc++;st.ph='r'}else st.fmsg=good===1?'ดีขึ้นแล้ว แต่บิตยังผิดอยู่ 1 ข้อ ลองดูว่าในผลทดสอบ มีของแบบไหนที่บิตยังไม่เคยเห็นในข้อมูลสอน':'บิตยังผิดเหมือนเดิมเลย ตัวอย่างแบบเดิมเพิ่มเยอะๆ ไม่ช่วยนะ ลองหาตัวอย่างที่ “ต่างจากเดิม”';
    render()},
- x2r:v=>{const d=st.L[st.i];st.rp=+v;if(+v===d.ra){st.sc+=2;st.rok++}st.ph='x';rxReset();render()},
+ x2r:v=>{const d=st.L[st.i];st.rp=+v;ok3(+v===d.ra);if(+v===d.ra){st.sc+=2;st.rok++}st.ph='x';rxReset();render()},
  x2n:()=>{st.i++;st.ph='p';st.sel=[];st.rp=null;st.pok=0;rxReset();render();window.scrollTo(0,0)},
- x4s:v=>{const d=st.L[st.i];st.pk=+v;st.sok=(+v===d.b);if(st.sok)st.sc+=d.b<0?2:1;st.ph=d.b<0?'r':'f';render()},
- x4f:v=>{const d=st.L[st.i];st.fok=(+v===d.c);if(st.fok)st.sc++;st.ph='r';render()},
- x4r:v=>{const d=st.L[st.i];st.rp=+v;if(+v===d.ra){st.sc+=2;st.rok++}st.ph='x';rxReset();render()},
+ x4s:v=>{const d=st.L[st.i];st.pk=+v;st.sok=(+v===d.b);ok3(st.sok);if(st.sok)st.sc+=d.b<0?2:1;st.ph=d.b<0?'r':'f';render()},
+ x4f:v=>{const d=st.L[st.i];st.fok=(+v===d.c);ok3(st.fok);if(st.fok)st.sc++;st.ph='r';render()},
+ x4r:v=>{const d=st.L[st.i];st.rp=+v;ok3(+v===d.ra);if(+v===d.ra){st.sc+=2;st.rok++}st.ph='x';rxReset();render()},
  x4n:()=>{st.i++;st.ph='s';st.pk=null;st.rp=null;st.fok=0;st.sok=0;rxReset();render();window.scrollTo(0,0)},
  rxs:()=>{let lab='',kw=[];if(view==='l2h'){const d=st.L[st.i];lab='ด่าน 2 กลาง: '+d.t;kw=d.kw}else if(view==='l4h'){const d=st.L[st.i];lab='ด่าน 4 กลาง: '+d.p;kw=d.kw}else if(view==='tk'){const L=TK[st.ls];lab='ความรู้ AI บท '+(st.ls+1)+': '+L.x;kw=L.kw}
-   if(rxSave(lab,kw)){st.sc++;if(view!=='tk')st.xok++;st.ph=view==='tk'?st.ph:'e';save()}render()},
+   const sv=rxSave(lab,kw);ok3(sv);if(sv){st.sc=(st.sc||0)+1;if(view!=='tk')st.xok++;st.ph=view==='tk'?st.ph:'e';save()}render()},
  rxk:()=>{if(mRec)try{mRec.stop()}catch(e){}st.exErr='';st.rxSkip=1;if(view!=='tk')st.ph='e';render()},
- tko:v=>{const i=+v,R=mk(rng(hash(String(Math.random()))));if(!tkOpen(i))return;rxReset();go('tk',{ls:i,ph:'c',qi:0,cor:0,why:0,Q:TK[i].q.map(([q,o,a,w])=>{const s=shO(R,o,a);return{q,o:s.o,a:s.a,w}})})},
+ tko:v=>{const i=+v,R=mk(rng(hash(String(Math.random()))));if(!tkOpen(i))return;rxReset();go('tk',{ls:i,ph:'c',qi:0,cor:0,why:0,sc:0,Q:TK[i].q.map(([q,o,a,w])=>{const s=shO(R,o,a);return{q,o:s.o,a:s.a,w}})})},
  tkq:()=>{st.ph='q';render();window.scrollTo(0,0)},
  tkb:()=>{st.ph='c';render();window.scrollTo(0,0)},
  tksay:()=>{const e=document.getElementById('tkc');if(e)say(e.innerText)},
- tka:v=>{const q=st.Q[st.qi];if(st.pk!=null)return;st.pk=+v;if(+v===q.a){st.cor++;st.sc=(st.sc||0)+1;if(st.qi===2)st.why=1}render()},
+ tka:v=>{const q=st.Q[st.qi];if(st.pk!=null)return;st.pk=+v;ok3(+v===q.a);if(+v===q.a){st.cor++;st.sc=(st.sc||0)+1;if(st.qi===2)st.why=1}render()},
  tkn:()=>{st.qi++;st.pk=null;if(st.ph==='c')st.ph='q';render();window.scrollTo(0,0)}});
 
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||view!=='gate')return;const b=document.querySelector('.panel .go');if(b)b.click()});
@@ -1227,7 +1227,8 @@ document.addEventListener('click',e=>{if(e.target.closest('.stage svg')&&unlocke
   const live=TA[a]&&tmLive();
   A[a](v);
   if(live&&st.sc>sc)tmFast();
-  if(ANS[a])sfx(st.sc>sc?'good':'bad');
+  if(M3A[a]){}
+  else if(ANS[a])sfx(st.sc>sc?'good':'bad');
   else if(a==='dg')sfx(+v===1?'good':'bad');
   else if(a==='ga')sfx(+v===st.sec?'good':'bad');
   else if(a==='run'&&view==='l2'&&st.ph==='c')sfx(app.querySelector('.it.r0')?'bad':'good');
