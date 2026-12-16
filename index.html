@@ -709,19 +709,25 @@ V.daily=()=>{const today=dkey(),done=S.days[today],tch=st.kind==='teach';
     if(st.ph===0)h+='<div class="row"><button class="mt" data-a="dsp" data-v="-1">ถูกทุกขั้นแล้ว</button></div>';
     if(st.ph===1)h+=`<div class="note ${st.sok?'ok':'no'}">${st.sok?'เจอแล้ว!':'ยังไม่ใช่'} ขั้นที่ผิดคือขั้นที่ ${q.b+1}</div><div class="opts">`+q.f.map((o,k)=>`<button class="opt" data-a="dhf" data-v="${k}">${o}</button>`).join('')+'</div>';
     if(st.ph===2)h+=`<div class="note ${st.sok?'ok':'no'}">${q.why}</div>`+(q.ex?exBox(q):'')+nextRow(q)}
-  else if(q.t==='b'){const ch='<ol class="log" style="font-size:17px">'+q.c.map((c,k)=>`<li>${esc(c)}${st.ph===2&&k===q.ok?' ✓':''}</li>`).join('')+'</ol>';
+  else if(q.t==='b'){const ch='<p class="muted" style="margin:0 0 4px">ตัวเลือกของคำถามนี้ (กรอบชมพู = ข้อที่บิตเลือก)</p><div class="opts">'+q.c.map((c,k)=>`<div class="opt ${k===q.bp?'sel':''}" style="cursor:default;padding:12px 14px;border-radius:14px">${k===q.bp?'🤖 ':''}${esc(c)}${st.ph===2&&k===q.ok?' ✓':''}${k===q.bp?' <b>← บิตเลือกข้อนี้</b>':''}</div>`).join('')+'</div>'+(st.ph===0?'<div class="note">ทำทีละขั้นนะ: <b>1)</b> อ่านคำถาม <b>2)</b> ดูข้อที่บิตเลือก <b>3)</b> นึกถึงคำตอบที่ถูกที่น้องนายตั้งไว้ <b>4)</b> ถ้าตรงกันกด <b>ถูก</b> ถ้าไม่ตรงกด <b>ผิด</b></div>':'');
     h+=stage(st.ph===2?'yay':'ok',`<span class="muted">คำถามของน้องนาย</span><br><b>${esc(q.q)}</b><br>บิตตอบว่า <b>“${esc(q.c[q.bp])}”</b><br><span class="muted">${esc(q.br)}</span>`)+'<div class="panel">';
-    if(st.ph===0)h+=`<h2>บิตตอบถูกไหม?</h2>${ch}<div class="big"><button class="mt" data-a="db" data-v="1">ถูก</button><button class="pk" data-a="db" data-v="0">ผิด</button></div>`;
+    if(st.ph===0)h+=`<h2>บิตเลือกคำตอบถูกไหม?</h2>${ch}<div class="big"><button class="mt" data-a="db" data-v="1">ถูก</button><button class="pk" data-a="db" data-v="0">ผิด</button></div>`;
     else if(st.ph===1)h+=`<div class="note ${st.jok?'ok':'no'}">${st.jok?'จับได้! ':'ดูดีๆ นะ '}บิตตอบผิด คำตอบที่ถูกคือ <b>${esc(q.c[q.ok])}</b></div>`+exBox(q);
     else h+=`<div class="note ${st.jok?'ok':'no'}">${q.bw?(q.exd?'อ๋อ! บิตเข้าใจแล้ว ขอบคุณครูนาย':'บิตตอบผิด คำตอบที่ถูกคือ <b>'+esc(q.c[q.ok])+'</b>'):(st.jok?'ใช่ บิตตอบถูก!':'บิตตอบถูกนะ')}</div>`+
       (q.mine?`<div class="note">เหตุผลที่น้องนายเขียนไว้ตอนสร้างคำถาม: ${esc(q.mine)}</div>`:'')+(q.exd?exBox(q):'')+nextRow(q)}
-  else if(q.t==='c'){if(!st.d)st.d={title:'',qs:[blankQ()]};const c=st.d.qs[0];
-    h+=stage(st.ph===2?'yay':'ok',st.ph===2?'บันทึกลงคลังคำถามแล้ว! ต่อไปบิตจะลองตอบคำถามของน้องนายบ้าง':'วันนี้ <b>น้องนาย</b> เป็นครู! สร้างคำถาม 1 ข้อ ให้บิตลองตอบ อย่าลืมเขียนเหตุผลว่าทำไมคำตอบนั้นถูกนะ')+'<div class="panel">';
+  else if(q.t==='c'){if(!st.d)st.d={title:'',qs:[blankQ()]};const c=st.d.qs[0];const cs=st.cs||1;
+    const TIP=['','คิดคำถามที่ <b>น้องนายรู้คำตอบแน่ๆ</b> เช่น เรื่องสัตว์ ผลไม้ เลข หรือเรื่องที่เรียนวันนี้','เขียน <b>คำตอบที่ถูก</b> ก่อน 1 คำตอบ','ต่อไปคิด <b>คำตอบหลอก 2 ข้อ</b> ที่ผิด แต่ฟังดูคล้ายๆ บิตจะได้ต้องคิดหนักหน่อย','สุดท้าย บอกบิตว่า <b>ทำไม</b> คำตอบนั้นถึงถูก ขึ้นต้นด้วย “เพราะ...”','ดูคำถามของน้องนายก่อนบันทึก ถ้าโอเคแล้วกด <b>บันทึกคำถาม</b> เลย'];
+    h+=stage(st.ph===2?'yay':'ok',st.ph===2?'บันทึกลงคลังคำถามแล้ว! ต่อไปบิตจะลองตอบคำถามของน้องนายบ้าง':(cs===1?'วันนี้ <b>น้องนาย</b> เป็นครู! เรามาสร้างคำถามกันทีละขั้นนะ มีแค่ 4 ขั้นเอง<br>':'')+TIP[cs])+'<div class="panel">';
     if(st.ph===2)h+=nextRow({});
-    else h+=`<h2>คำถามของน้องนาย</h2><div class="qc"><input data-f="q.0.q" value="${esc(c.q)}" placeholder="เขียนคำถาม">`+
-      c.c.map((x,j)=>`<div class="ch"><button class="${c.ok===j?'on':''}" data-a="ok" data-v="0:${j}" aria-label="ตั้งเป็นคำตอบที่ถูก">${c.ok===j?'ถูก':'ก ข ค'.split(' ')[j]}</button><input data-f="q.0.c.${j}" value="${esc(x)}" placeholder="ตัวเลือก ${'ก ข ค'.split(' ')[j]}"></div>`).join('')+
-      `<span class="muted">แตะปุ่มด้านซ้ายเพื่อเลือกคำตอบที่ถูก</span><textarea rows="2" data-f="q.0.why" placeholder="ทำไมคำตอบนี้ถึงถูก? (เพราะ...)">${esc(c.why)}</textarea></div>`+
-      (st.ce?'<div class="note no"><ul class="log">'+st.ce.map(x=>`<li>${x}</li>`).join('')+'</ul></div>':'')+'<div class="row"><button class="go" data-a="csv">บันทึกคำถาม</button></div>'}
+    else{const L=['คิดคำถาม','คำตอบที่ถูก','คำตอบหลอก','เหตุผล'];
+      h+='<div class="row" style="gap:6px;margin:0 0 10px">'+L.map((t,i)=>`<span class="pill2" style="background:${i+1<cs?'#20c997':i+1===cs?'#ff5d8f':'rgba(120,120,160,.35)'}">${i+1<cs?'✓':i+1} ${t}</span>`).join('')+'</div>';
+      if(cs===1)h+=`<h2>ขั้นที่ 1: คำถามของน้องนายคืออะไร?</h2><input data-f="q.0.q" value="${esc(c.q)}" placeholder="เช่น แมงมุมมีกี่ขา?"><div class="note">💡 ตัวอย่าง: “แมงมุมมีกี่ขา?” · “ผลไม้อะไรมีหนามแต่ข้างในหวาน?” · “7 × 3 เท่ากับเท่าไร?”</div>`;
+      if(cs===2)h+=`<h2>ขั้นที่ 2: คำตอบที่ถูกคืออะไร?</h2><p class="muted" style="margin:0 0 6px">คำถาม: <b>${esc(c.q)}</b></p><div class="note ok" style="margin-top:0">✅ <b>คำตอบที่ถูก</b><input data-f="q.0.c.0" value="${esc(c.c[0])}" placeholder="เช่น 8 ขา"></div>`;
+      if(cs===3)h+=`<h2>ขั้นที่ 3: คิดคำตอบหลอก 2 ข้อ</h2><p class="muted" style="margin:0 0 6px">คำถาม: <b>${esc(c.q)}</b> · คำตอบที่ถูก: <b>${esc(c.c[0])}</b></p><div class="note no" style="margin-top:0">❌ <b>คำตอบหลอกข้อ 1</b> (ผิด แต่ดูคล้ายๆ)<input data-f="q.0.c.1" value="${esc(c.c[1])}" placeholder="เช่น 6 ขา"></div><div class="note no">❌ <b>คำตอบหลอกข้อ 2</b><input data-f="q.0.c.2" value="${esc(c.c[2])}" placeholder="เช่น 4 ขา"></div><div class="note">💡 คำตอบหลอกที่ดี <b>ต้องผิดจริง</b> และไม่ซ้ำกับคำตอบที่ถูก</div>`;
+      if(cs===4)h+=`<h2>ขั้นที่ 4: ทำไม “${esc(c.c[0])}” ถึงถูก?</h2><textarea rows="3" data-f="q.0.why" placeholder="เพราะ...">${esc(c.why)}</textarea><div class="note">💡 ตัวอย่าง: “เพราะแมงมุมไม่ใช่แมลง แมลงมี 6 ขา แต่แมงมุมมี 8 ขา”</div>`;
+      if(cs===5)h+=`<h2>คำถามของน้องนาย พร้อมแล้ว!</h2><div class="note" style="margin-top:0"><b>${esc(c.q)}</b><ol class="log" style="font-size:17px"><li>✅ ${esc(c.c[0])} <span class="tag y">ถูก</span></li><li>❌ ${esc(c.c[1])}</li><li>❌ ${esc(c.c[2])}</li></ol><span class="muted">เหตุผล: ${esc(c.why)}</span></div><p class="muted">ตอนบิตเล่น เกมจะสลับลำดับข้อให้เอง บิตจะได้เดาจากตำแหน่งไม่ได้</p>`;
+      if(st.ce)h+='<div class="note no"><ul class="log">'+st.ce.map(x=>`<li>${x}</li>`).join('')+'</ul></div>';
+      h+='<div class="row">'+(cs>1?`<button class="ghost" data-a="cst" data-v="${cs-1}">← ย้อนกลับ</button>`:'')+(cs<5?`<button class="go" data-a="cst" data-v="${cs+1}">ถัดไป →</button>`:'<button class="go" data-a="cfin">บันทึกคำถาม ✓</button>')+'</div>'}}
   else if(q.t==='o'){h+=stage('yay',q.o==='off'?'วันนี้วันเสาร์ ภารกิจพิเศษคือ <b>กิจกรรมนอกจอ</b> กับคุณพ่อคุณแม่':'วันนี้วัน <b>โชว์ผลงาน</b> ของน้องนาย!')+`<div class="panel"><h2>${q.q}</h2><p class="muted">ทำด้วยกันกับคุณพ่อคุณแม่ แล้วกลับมากด "ทำแล้ว" นะ</p><div class="row"><button class="go" data-a="dt">ทำแล้ว ✓</button><button class="ghost" data-a="dsk">ไว้ทำทีหลัง</button></div></div>`;return h}
   else{h+=stage('ok','ข้อสุดท้าย <b>คำถามคิดลึก</b> ไม่มีคำตอบถูกผิด ลองคุยกับพ่อแม่นะ')+`<div class="panel"><h2>${q.q}</h2><p class="muted">ตอบด้วยคำพูดของตัวเอง แล้วบอกเหตุผลด้วยว่า "เพราะ..." พ่อแม่ลองถามต่ออีก 1 คำถาม</p><div class="row"><button class="go" data-a="dt">คุยกันแล้ว ✓</button></div></div>`;return h}
   return h+'</div>'};
@@ -918,7 +924,7 @@ const A={
  dn:()=>{const q=st.Q[st.i];markSeen(q.sk,q.key);const got=st.sc-(st.s0||0)-(q.exd?1:0);
    if('mfdhay'.includes(q.t)){if(got<=0)st.wr++;else st.wr=0}st.ezMsg='';
    if(st.wr>=2&&!st.eased&&!st.kind){st.eased=1;easeRest();st.ezMsg='ไม่เป็นไรนะ ผิดติดกัน 2 ข้อ บิตปรับข้อต่อไปให้ง่ายลงหน่อย ลองอ่านเหตุผลข้อที่แล้วอีกที: <i>'+(q.why||'')+'</i>'}
-   st.i++;st.ph=0;st.exT='';st.recB=null;st.recD=0;st.exErr='';st.exFb='';st.pk=null;render();window.scrollTo(0,0)},
+   st.i++;st.ph=0;st.cs=1;st.exT='';st.recB=null;st.recD=0;st.exErr='';st.exFb='';st.pk=null;render();window.scrollTo(0,0)},
  db:v=>{const q=st.Q[st.i];st.jok=(+v===(q.bp===q.ok?1:0));if(st.jok)st.sc++;st.ph=q.bw?1:2;render()},
  da:v=>{const q=st.Q[st.i];st.pk=+v;st.jok=(+v===q.b);if(st.jok)st.sc++;st.ph=2;render()},
  dy:v=>{const q=st.Q[st.i];st.pk=+v;st.jok=(+v===q.b);if(st.jok)st.sc++;st.ph=2;render()},
@@ -942,6 +948,13 @@ const A={
    st.exFb=/เพราะ|ถ้า|ลอง|ตรวจ|นับ|คิด|เหมือน|ต่าง/.test(txt)?'เยี่ยม! เหตุผลชัดเลย บิตเข้าใจแล้ว':okV?'บิตฟังเสียงน้องนายแล้ว ขอบคุณที่อธิบายนะ!':'ขอบคุณที่อธิบาย! ครั้งหน้าลองใช้คำว่า "เพราะ..." ด้วยนะ';
    if(q.t==='b'&&st.ph===1)st.ph=2;st.exErr='';save();render()},
  exk:()=>{const q=st.Q[st.i];q.exSkip=1;if(q.t==='b'&&st.ph===1)st.ph=2;st.exErr='';if(mRec)try{mRec.stop()}catch(e){}render()},
+ cst:v=>{const n=+v,cs=st.cs||1,c=st.d.qs[0],e=[];if(n>cs){const T=x=>String(x||'').trim();
+   if(cs===1&&T(c.q).length<4)e.push('เขียนคำถามก่อนนะ อย่างน้อยสั้นๆ 1 ประโยค');
+   if(cs===2&&!T(c.c[0]))e.push('เขียนคำตอบที่ถูกก่อนนะ');
+   if(cs===3){if(!T(c.c[1])||!T(c.c[2]))e.push('เขียนคำตอบหลอกให้ครบ 2 ข้อนะ');else if(new Set(c.c.map(T)).size<3)e.push('มีคำตอบซ้ำกัน ลองเปลี่ยนให้ไม่เหมือนกันนะ')}
+   if(cs===4&&T(c.why).length<6)e.push('บอกเหตุผลอีกนิดนะ ขึ้นต้นด้วย “เพราะ...”')}
+   st.ce=e.length?e:null;if(!e.length)st.cs=n;render();window.scrollTo(0,0)},
+ cfin:()=>{const c=st.d.qs[0],R=mk(rng(hash(String(Math.random())))),ix=R.sh([0,1,2]);c.c=ix.map(i=>c.c[i]);c.ok=ix.indexOf(0);A.csv();st.cs=1},
  libgo:()=>{const w=(($('#who')||{}).value||'').trim()||'ผู้เล่น';const qs=mk(rng(hash(String(Math.random())))).sh(allQs()).slice(0,5);go('play',{gm:{title:'คลังคำถามของน้องนาย',em:'🌟',col:'#ff9f1c',qs},who:w,i:0,sc:0,pk:null})},
  libcode:()=>{st.code=st.code==='lib'?null:'lib';st.cp='';render()},
  dt:()=>{const q=st.Q[st.i];markSeen(q.sk,q.key);st.sc++;st.i++;render();window.scrollTo(0,0)},
